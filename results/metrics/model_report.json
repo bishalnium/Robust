@@ -1,0 +1,90 @@
+{
+  "P0 Random split": {
+    "confusion": [
+      [
+        83556,
+        0
+      ],
+      [
+        3,
+        16107
+      ]
+    ],
+    "precision": 1.0,
+    "recall": 0.9998,
+    "f1": 0.9999,
+    "accuracy": 1.0,
+    "fpr": 0.0,
+    "fnr": 0.00019,
+    "per_family_recall": {
+      "Botnet": {
+        "n": 46,
+        "recall": 1.0
+      },
+      "BruteForce": {
+        "n": 389,
+        "recall": 1.0
+      },
+      "DDoS": {
+        "n": 5429,
+        "recall": 1.0
+      },
+      "DoS": {
+        "n": 9789,
+        "recall": 1.0
+      },
+      "PortScan": {
+        "n": 450,
+        "recall": 0.9933
+      },
+      "WebAttack": {
+        "n": 7,
+        "recall": 1.0
+      }
+    }
+  },
+  "P1 Time-block split (honest)": {
+    "confusion": [
+      [
+        90432,
+        4
+      ],
+      [
+        18,
+        13062
+      ]
+    ],
+    "precision": 0.9997,
+    "recall": 0.9986,
+    "f1": 0.9992,
+    "accuracy": 0.9998,
+    "fpr": 4e-05,
+    "fnr": 0.00138,
+    "per_family_recall": {
+      "Botnet": {
+        "n": 21,
+        "recall": 1.0
+      },
+      "BruteForce": {
+        "n": 384,
+        "recall": 0.9896
+      },
+      "DDoS": {
+        "n": 5036,
+        "recall": 0.9996
+      },
+      "DoS": {
+        "n": 7071,
+        "recall": 0.9999
+      },
+      "PortScan": {
+        "n": 561,
+        "recall": 0.9822
+      },
+      "WebAttack": {
+        "n": 7,
+        "recall": 0.8571
+      }
+    }
+  }
+}

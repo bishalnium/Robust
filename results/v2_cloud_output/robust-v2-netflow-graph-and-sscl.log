@@ -1,0 +1,114 @@
+[{"stream_name":"stdout","time":16.531993109,"data":"[ROBUST v2 Cloud Runner] Using device: cpu\n"}
+,{"stream_name":"stdout","time":17.211357745,"data":"Found 4 parquet files under /kaggle/input\n"}
+,{"stream_name":"stderr","time":22.974015239,"data":"/kaggle/src/script.py:114: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.\n"}
+,{"stream_name":"stderr","time":22.974077257,"data":"  df = df.groupby(\"Attack\", group_keys=False).apply(\n"}
+,{"stream_name":"stdout","time":23.073222145,"data":"  Loaded NF_UNSW_NB15 from NF-UNSW-NB15-V2.parquet: 80,000 rows, attack_rate=12.2%, families={'BENIGN': 70226, 'Recon_PortScan': 3457, 'Botnet_C2': 3424, 'Web_Exploit': 1535, 'DoS': 1358}\n"}
+,{"stream_name":"stderr","time":40.248544043,"data":"/kaggle/src/script.py:114: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.\n"}
+,{"stream_name":"stderr","time":40.248593027,"data":"  df = df.groupby(\"Attack\", group_keys=False).apply(\n"}
+,{"stream_name":"stdout","time":40.505823965,"data":"  Loaded NF_ToN_IoT from NF-ToN-IoT-V2.parquet: 80,000 rows, attack_rate=74.0%, families={'BENIGN': 20804, 'Web_Exploit': 18001, 'Recon_PortScan': 17376, 'DDoS': 10054, 'BruteForce': 5752, 'Botnet_C2': 4243, 'DoS': 3770}\n"}
+,{"stream_name":"stderr","time":73.23573638,"data":"/kaggle/src/script.py:114: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.\n"}
+,{"stream_name":"stderr","time":73.235794317,"data":"  df = df.groupby(\"Attack\", group_keys=False).apply(\n"}
+,{"stream_name":"stdout","time":73.576751013,"data":"  Loaded NF_CSE_CIC_IDS2018 from NF-CSE-CIC-IDS2018-V2.parquet: 80,000 rows, attack_rate=24.9%, families={'BENIGN': 60094, 'Web_Exploit': 16079, 'BruteForce': 2535, 'Botnet_C2': 1292}\n"}
+,{"stream_name":"stderr","time":108.151951089,"data":"/kaggle/src/script.py:114: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.\n"}
+,{"stream_name":"stderr","time":108.152017258,"data":"  df = df.groupby(\"Attack\", group_keys=False).apply(\n"}
+,{"stream_name":"stdout","time":108.637197577,"data":"  Loaded NF_BoT_IoT from NF-BoT-IoT-V2.parquet: 80,000 rows, attack_rate=98.2%, families={'DDoS': 36309, 'DoS': 34773, 'Recon_PortScan': 6013, 'Botnet_C2': 1455, 'BENIGN': 1450}\n"}
+,{"stream_name":"stdout","time":108.655475898,"data":"Shared NetFlow feature count across all 4 networks: 39\n"}
+,{"stream_name":"stdout","time":108.677789097,"data":"\n"}
+,{"stream_name":"stdout","time":108.677827599,"data":"=== [P1 Chronological] Evaluating NF_UNSW_NB15 ===\n"}
+,{"stream_name":"stderr","time":111.177678328,"data":"/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names\n"}
+,{"stream_name":"stderr","time":111.177717204,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":111.295371059,"data":"/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names\n"}
+,{"stream_name":"stderr","time":111.295405133,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":153.941625679,"data":"  [NF_UNSW_NB15] GBDT F1=98.10%, E-GraphSAGE F1=84.59%, Hybrid F1=98.15% | ErrRecall@5%: ClfOnly=39.2% -\u003e DECTv2=13.5%\n"}
+,{"stream_name":"stderr","time":153.997593473,"data":"/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names\n"}
+,{"stream_name":"stderr","time":153.997630229,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":159.07991691,"data":"  [P4-ADV NF_UNSW_NB15 Moderate_Delay2.5x_Pad128B] GBDT Recall=97.2% vs E-GraphSAGE Recall=97.8% | DECTv2 Post-Triage F1@5%=98.5%\n"}
+,{"stream_name":"stderr","time":159.134952501,"data":"/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names\n"}
+,{"stream_name":"stderr","time":159.134988972,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":164.281909772,"data":"  [P4-ADV NF_UNSW_NB15 Heavy_Delay5x_Pad512B] GBDT Recall=98.9% vs E-GraphSAGE Recall=97.7% | DECTv2 Post-Triage F1@5%=98.5%\n"}
+,{"stream_name":"stdout","time":164.2820685,"data":"\n"}
+,{"stream_name":"stdout","time":164.282079133,"data":"=== [P1 Chronological] Evaluating NF_ToN_IoT ===\n"}
+,{"stream_name":"stderr","time":164.290969734,"data":"/usr/local/lib/python3.13/dist-packages/pandas/core/internals/managers.py:1772: RuntimeWarning: overflow encountered in cast\n"}
+,{"stream_name":"stderr","time":164.291005633,"data":"  result[rl.indexer] = arr\n"}
+,{"stream_name":"stderr","time":164.295321797,"data":"/usr/local/lib/python3.13/dist-packages/pandas/core/internals/managers.py:1772: RuntimeWarning: overflow encountered in cast\n"}
+,{"stream_name":"stderr","time":164.295365281,"data":"  result[rl.indexer] = arr\n"}
+,{"stream_name":"stderr","time":166.526188034,"data":"/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names\n"}
+,{"stream_name":"stderr","time":166.526229261,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":166.649350908,"data":"/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names\n"}
+,{"stream_name":"stderr","time":166.649402252,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":195.629212945,"data":"  [NF_ToN_IoT] GBDT F1=99.09%, E-GraphSAGE F1=79.19%, Hybrid F1=98.98% | ErrRecall@5%: ClfOnly=76.2% -\u003e DECTv2=47.5%\n"}
+,{"stream_name":"stdout","time":195.62926882,"data":"\n"}
+,{"stream_name":"stdout","time":195.629274865,"data":"=== [P1 Chronological] Evaluating NF_CSE_CIC_IDS2018 ===\n"}
+,{"stream_name":"stderr","time":195.633914996,"data":"/usr/local/lib/python3.13/dist-packages/pandas/core/internals/managers.py:1772: RuntimeWarning: overflow encountered in cast\n"}
+,{"stream_name":"stderr","time":195.633955009,"data":"  result[rl.indexer] = arr\n"}
+,{"stream_name":"stderr","time":195.63630416,"data":"/usr/local/lib/python3.13/dist-packages/pandas/core/internals/managers.py:1772: RuntimeWarning: overflow encountered in cast\n"}
+,{"stream_name":"stderr","time":195.63634564,"data":"  result[rl.indexer] = arr\n"}
+,{"stream_name":"stderr","time":195.63848327,"data":"/usr/local/lib/python3.13/dist-packages/pandas/core/internals/managers.py:1772: RuntimeWarning: overflow encountered in cast\n"}
+,{"stream_name":"stderr","time":195.638615469,"data":"  result[rl.indexer] = arr\n"}
+,{"stream_name":"stderr","time":198.032461869,"data":"/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names\n"}
+,{"stream_name":"stderr","time":198.032499922,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":198.159366942,"data":"/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names\n"}
+,{"stream_name":"stderr","time":198.159404024,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":235.403208518,"data":"  [NF_CSE_CIC_IDS2018] GBDT F1=97.05%, E-GraphSAGE F1=88.44%, Hybrid F1=96.95% | ErrRecall@5%: ClfOnly=18.3% -\u003e DECTv2=11.2%\n"}
+,{"stream_name":"stderr","time":235.460463668,"data":"/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names\n"}
+,{"stream_name":"stderr","time":235.460503149,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":240.539206229,"data":"  [P4-ADV NF_CSE_CIC_IDS2018 Moderate_Delay2.5x_Pad128B] GBDT Recall=94.1% vs E-GraphSAGE Recall=99.0% | DECTv2 Post-Triage F1@5%=100.0%\n"}
+,{"stream_name":"stderr","time":240.597530457,"data":"/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names\n"}
+,{"stream_name":"stderr","time":240.597568744,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":245.755434195,"data":"  [P4-ADV NF_CSE_CIC_IDS2018 Heavy_Delay5x_Pad512B] GBDT Recall=94.1% vs E-GraphSAGE Recall=99.2% | DECTv2 Post-Triage F1@5%=100.0%\n"}
+,{"stream_name":"stdout","time":245.75550948,"data":"\n"}
+,{"stream_name":"stdout","time":245.75552278,"data":"=== [P1 Chronological] Evaluating NF_BoT_IoT ===\n"}
+,{"stream_name":"stderr","time":247.454179724,"data":"/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names\n"}
+,{"stream_name":"stderr","time":247.454223327,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":247.569333464,"data":"/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names\n"}
+,{"stream_name":"stderr","time":247.56937082,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":265.777908599,"data":"  [NF_BoT_IoT] GBDT F1=99.96%, E-GraphSAGE F1=99.58%, Hybrid F1=99.96% | ErrRecall@5%: ClfOnly=72.7% -\u003e DECTv2=72.7%\n"}
+,{"stream_name":"stdout","time":265.777974387,"data":"\n"}
+,{"stream_name":"stdout","time":265.77798273,"data":"=== [P3-LODO Cross-Network] Held-Out Target Network: NF_UNSW_NB15 ===\n"}
+,{"stream_name":"stderr","time":265.88833183,"data":"/usr/local/lib/python3.13/dist-packages/pandas/core/internals/managers.py:1772: RuntimeWarning: overflow encountered in cast\n"}
+,{"stream_name":"stderr","time":265.888371953,"data":"  result[rl.indexer] = arr\n"}
+,{"stream_name":"stderr","time":269.782586384,"data":"/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names\n"}
+,{"stream_name":"stderr","time":269.782628057,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":269.878820333,"data":"/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names\n"}
+,{"stream_name":"stderr","time":269.878877161,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":323.572280575,"data":"  [LODO -\u003e NF_UNSW_NB15] GBDT F1=26.0%, E-GraphSAGE F1=31.7%, Hybrid F1=27.4% | ErrRecall@5%: ClfOnly=1.8% -\u003e DECTv2=32.5% (Post-Triage F1=60.3%)\n"}
+,{"stream_name":"stdout","time":323.572382575,"data":"\n"}
+,{"stream_name":"stdout","time":323.572389282,"data":"=== [P3-LODO Cross-Network] Held-Out Target Network: NF_ToN_IoT ===\n"}
+,{"stream_name":"stderr","time":323.688721414,"data":"/usr/local/lib/python3.13/dist-packages/pandas/core/internals/managers.py:1772: RuntimeWarning: overflow encountered in cast\n"}
+,{"stream_name":"stderr","time":323.688765848,"data":"  result[rl.indexer] = arr\n"}
+,{"stream_name":"stderr","time":323.693362045,"data":"/usr/local/lib/python3.13/dist-packages/pandas/core/internals/managers.py:1772: RuntimeWarning: overflow encountered in cast\n"}
+,{"stream_name":"stderr","time":323.693399654,"data":"  result[rl.indexer] = arr\n"}
+,{"stream_name":"stderr","time":327.692531244,"data":"/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names\n"}
+,{"stream_name":"stderr","time":327.692622709,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":327.786162338,"data":"/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names\n"}
+,{"stream_name":"stderr","time":327.786200327,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":382.196853725,"data":"  [LODO -\u003e NF_ToN_IoT] GBDT F1=61.6%, E-GraphSAGE F1=58.6%, Hybrid F1=61.2% | ErrRecall@5%: ClfOnly=5.5% -\u003e DECTv2=7.2% (Post-Triage F1=65.0%)\n"}
+,{"stream_name":"stdout","time":382.196933151,"data":"\n"}
+,{"stream_name":"stdout","time":382.196940692,"data":"=== [P3-LODO Cross-Network] Held-Out Target Network: NF_CSE_CIC_IDS2018 ===\n"}
+,{"stream_name":"stderr","time":382.312779461,"data":"/usr/local/lib/python3.13/dist-packages/pandas/core/internals/managers.py:1772: RuntimeWarning: overflow encountered in cast\n"}
+,{"stream_name":"stderr","time":382.312820166,"data":"  result[rl.indexer] = arr\n"}
+,{"stream_name":"stderr","time":382.317255652,"data":"/usr/local/lib/python3.13/dist-packages/pandas/core/internals/managers.py:1772: RuntimeWarning: overflow encountered in cast\n"}
+,{"stream_name":"stderr","time":382.317313503,"data":"  result[rl.indexer] = arr\n"}
+,{"stream_name":"stderr","time":386.193870895,"data":"/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names\n"}
+,{"stream_name":"stderr","time":386.193934259,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":386.290840394,"data":"/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names\n"}
+,{"stream_name":"stderr","time":386.290875366,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":440.744029309,"data":"  [LODO -\u003e NF_CSE_CIC_IDS2018] GBDT F1=20.3%, E-GraphSAGE F1=39.7%, Hybrid F1=21.9% | ErrRecall@5%: ClfOnly=3.5% -\u003e DECTv2=6.4% (Post-Triage F1=25.8%)\n"}
+,{"stream_name":"stdout","time":440.744096037,"data":"\n"}
+,{"stream_name":"stdout","time":440.744101282,"data":"=== [P3-LODO Cross-Network] Held-Out Target Network: NF_BoT_IoT ===\n"}
+,{"stream_name":"stderr","time":440.861329305,"data":"/usr/local/lib/python3.13/dist-packages/pandas/core/internals/managers.py:1772: RuntimeWarning: overflow encountered in cast\n"}
+,{"stream_name":"stderr","time":440.86139294,"data":"  result[rl.indexer] = arr\n"}
+,{"stream_name":"stderr","time":445.396391697,"data":"/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names\n"}
+,{"stream_name":"stderr","time":445.396443216,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":445.495424714,"data":"/usr/local/lib/python3.13/dist-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names\n"}
+,{"stream_name":"stderr","time":445.495461726,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":501.180132011,"data":"  [LODO -\u003e NF_BoT_IoT] GBDT F1=35.3%, E-GraphSAGE F1=99.1%, Hybrid F1=61.4% | ErrRecall@5%: ClfOnly=4.7% -\u003e DECTv2=5.4% (Post-Triage F1=64.1%)\n"}
+,{"stream_name":"stdout","time":501.181099723,"data":"\n"}
+,{"stream_name":"stdout","time":501.181124646,"data":"Saved complete ROBUST v2 cloud results to /kaggle/working/v2_netflow_graph_sscl_results.json in 484.65s\n"}
+,{"stream_name":"stderr","time":505.486196731,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":505.486248734,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":505.86858752,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":505.868637187,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":506.934664232,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":508.479138141,"data":"[NbConvertApp] Writing 434887 bytes to __results__.html\n"}
+]

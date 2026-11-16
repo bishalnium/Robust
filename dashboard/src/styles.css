@@ -1,0 +1,634 @@
+:root {
+  /* Overrrides.com Cyber-Industrial Design System Tokens */
+  --ovr-void: #030303;
+  --ovr-bg: #090909;
+  --ovr-surface: #0e0e0e;
+  --ovr-surface-elevated: #141414;
+  --ovr-border: #222222;
+  --ovr-border-bright: #333333;
+  --ovr-acid: #F3F901;
+  --ovr-green: #00FA47;
+  --ovr-lavender: #A599FF;
+  --ovr-crimson: #FF2E54;
+  --ovr-amber: #FFB020;
+  --ovr-text: #FFFFFF;
+  --ovr-text-muted: #999999;
+  --ovr-text-dim: #666666;
+  --ovr-mono: 'JetBrains Mono', 'Fragment Mono', monospace;
+  --ovr-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --ovr-display: 'Space Grotesk', 'Inter', sans-serif;
+
+  /* Preserved Founder Lab variables */
+  --bg-dark: #090909;
+  --bg-panel: #111827;
+  --bg-card: #1f2937;
+  --border: #374151;
+  --text-main: #f9fafb;
+  --text-muted: #9ca3af;
+  --accent-blue: #3b82f6;
+  --accent-teal: #14b8a6;
+  --accent-amber: #f59e0b;
+  --accent-red: #ef4444;
+  --accent-purple: #8b5cf6;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--ovr-bg);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #090909 0px,
+    #090909 6px,
+    #111111 6px,
+    #111111 7px
+  );
+  color: var(--ovr-text);
+  font-family: var(--ovr-sans);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+/* ============================================================================
+   OVERRRIDES.COM CYBER-INDUSTRIAL UI UTILITIES & COMPONENTS
+   ============================================================================ */
+
+.ovr-canvas {
+  min-height: 100vh;
+  background-color: var(--ovr-bg);
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(243, 249, 1, 0.06) 0%, transparent 55%),
+    repeating-linear-gradient(
+      -45deg,
+      #080808 0px,
+      #080808 6px,
+      #101010 6px,
+      #101010 7px
+    );
+  color: var(--ovr-text);
+}
+
+.ovr-cartridge {
+  position: relative;
+  background: rgba(13, 13, 13, 0.94);
+  border: 1px solid var(--ovr-border);
+  border-radius: 6px;
+  padding: 18px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 30px rgba(0, 0, 0, 0.55);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ovr-cartridge:hover {
+  border-color: #2f2f2f;
+}
+
+.ovr-cartridge-acid {
+  border-color: rgba(243, 249, 1, 0.45);
+  box-shadow: inset 0 1px 0 rgba(243, 249, 1, 0.12), 0 0 28px rgba(243, 249, 1, 0.06);
+}
+
+.ovr-cartridge-green {
+  border-color: rgba(0, 250, 71, 0.45);
+  box-shadow: inset 0 1px 0 rgba(0, 250, 71, 0.12), 0 0 28px rgba(0, 250, 71, 0.06);
+}
+
+.ovr-cartridge-crimson {
+  border-color: rgba(255, 46, 84, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 46, 84, 0.14), 0 0 28px rgba(255, 46, 84, 0.08);
+}
+
+/* Corner registration crosshairs (+ marks like industrial hardware modules) */
+.ovr-crosshair::before,
+.ovr-crosshair::after {
+  content: '+';
+  position: absolute;
+  top: 6px;
+  font-family: var(--ovr-mono);
+  font-size: 10px;
+  line-height: 1;
+  color: #3a3a3a;
+  pointer-events: none;
+}
+.ovr-crosshair::before {
+  left: 8px;
+}
+.ovr-crosshair::after {
+  right: 8px;
+}
+
+/* Stacked Kinetic Outline + Solid Display Typography (Overrrides.com signature) */
+.ovr-display-outline {
+  font-family: var(--ovr-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.28);
+  line-height: 0.96;
+  user-select: none;
+}
+
+.ovr-display-solid {
+  font-family: var(--ovr-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  color: var(--ovr-text);
+  line-height: 0.98;
+}
+
+.ovr-mono-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--ovr-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 3px;
+  border: 1px solid var(--ovr-border-bright);
+  background: #121212;
+  color: var(--ovr-text-muted);
+}
+
+.ovr-mono-tag.acid {
+  background: rgba(243, 249, 1, 0.12);
+  border-color: rgba(243, 249, 1, 0.55);
+  color: var(--ovr-acid);
+}
+
+.ovr-mono-tag.green {
+  background: rgba(0, 250, 71, 0.12);
+  border-color: rgba(0, 250, 71, 0.55);
+  color: var(--ovr-green);
+}
+
+.ovr-mono-tag.crimson {
+  background: rgba(255, 46, 84, 0.14);
+  border-color: rgba(255, 46, 84, 0.6);
+  color: var(--ovr-crimson);
+}
+
+.ovr-mono-tag.lavender {
+  background: rgba(165, 153, 255, 0.14);
+  border-color: rgba(165, 153, 255, 0.55);
+  color: var(--ovr-lavender);
+}
+
+/* Tactile Industrial Buttons */
+.ovr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--ovr-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 9px 16px;
+  border-radius: 4px;
+  border: 1px solid var(--ovr-border-bright);
+  background: #141414;
+  color: var(--ovr-text);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.ovr-btn:hover {
+  border-color: #555555;
+  background: #1c1c1c;
+}
+
+.ovr-btn-acid {
+  background: var(--ovr-acid);
+  color: #050505;
+  border-color: var(--ovr-acid);
+  font-weight: 800;
+  box-shadow: 0 0 20px rgba(243, 249, 1, 0.22);
+}
+
+.ovr-btn-acid:hover {
+  background: #fbff38;
+  border-color: #fbff38;
+  box-shadow: 0 0 28px rgba(243, 249, 1, 0.42);
+}
+
+.ovr-btn-green {
+  background: rgba(0, 250, 71, 0.14);
+  color: var(--ovr-green);
+  border-color: var(--ovr-green);
+  font-weight: 800;
+}
+
+.ovr-btn-green:hover {
+  background: var(--ovr-green);
+  color: #050505;
+}
+
+.ovr-btn-crimson {
+  background: rgba(255, 46, 84, 0.15);
+  color: var(--ovr-crimson);
+  border-color: var(--ovr-crimson);
+  font-weight: 800;
+}
+
+.ovr-btn-crimson:hover {
+  background: var(--ovr-crimson);
+  color: #ffffff;
+}
+
+/* ============================================================================
+   CUSTOMER SAAS GUARD CONSOLE LAYOUT (LEFT SIDEBAR + TOPBAR + MAIN WORKSPACE)
+   ============================================================================ */
+
+.ovr-console-layout {
+  display: grid;
+  grid-template-columns: 256px 1fr;
+  min-height: 100vh;
+}
+
+.ovr-sidebar {
+  background: #070707;
+  border-right: 1px solid var(--ovr-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px 14px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.ovr-nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  margin-bottom: 4px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ovr-text-muted);
+  font-family: var(--ovr-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.ovr-nav-item:hover {
+  background: #121212;
+  color: var(--ovr-text);
+  border-color: #222222;
+}
+
+.ovr-nav-item.active {
+  background: rgba(243, 249, 1, 0.1);
+  color: var(--ovr-acid);
+  border-color: rgba(243, 249, 1, 0.45);
+  font-weight: 800;
+}
+
+.ovr-console-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ovr-console-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 24px;
+  background: rgba(8, 8, 8, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--ovr-border);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.ovr-console-content {
+  padding: 22px 26px 48px;
+  max-width: 1600px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.ovr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--ovr-mono);
+  font-size: 0.78rem;
+}
+
+.ovr-table th {
+  text-align: left;
+  padding: 10px 10px;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ovr-text-dim);
+  border-bottom: 1px solid var(--ovr-border);
+  background: #0a0a0a;
+}
+
+.ovr-table td {
+  padding: 10px 10px;
+  border-bottom: 1px solid #181818;
+  color: #e5e5e5;
+}
+
+.ovr-table tr.clickable {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.ovr-table tr.clickable:hover {
+  background: rgba(243, 249, 1, 0.05);
+}
+
+.ovr-table tr.selected {
+  background: rgba(243, 249, 1, 0.11);
+}
+
+/* ============================================================================
+   PRESERVED FOUNDER LAB CLASSES (100% COMPATIBLE WITH FounderLabView.tsx)
+   ============================================================================ */
+
+.app-shell {
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 20px 24px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+
+.brand-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-badge {
+  background: rgba(59, 130, 246, 0.18);
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.nav-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.tab-btn {
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: all 0.15s;
+}
+
+.tab-btn.active {
+  background: var(--accent-blue);
+  color: white;
+  border-color: var(--accent-blue);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.kpi-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.kpi-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.kpi-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.kpi-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  padding: 14px 18px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+}
+
+.control-group select,
+.control-group input[type="range"] {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.main-split {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 20px;
+}
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  overflow: hidden;
+}
+
+.panel-header {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.flow-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.flow-table th,
+.flow-table td {
+  padding: 9px 8px;
+  text-align: left;
+  border-bottom: 1px solid rgba(55, 65, 81, 0.6);
+}
+
+.flow-table th {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+}
+
+.flow-row {
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.flow-row:hover {
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.flow-row.selected {
+  background: rgba(59, 130, 246, 0.18);
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.badge-defer {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.badge-alert {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.badge-close {
+  background: rgba(20, 184, 166, 0.15);
+  color: #2dd4bf;
+  border: 1px solid rgba(20, 184, 166, 0.35);
+}
+
+.badge-novelty {
+  background: rgba(139, 92, 246, 0.22);
+  color: #c4b5fd;
+  border: 1px solid rgba(139, 92, 246, 0.45);
+}
+
+.meter-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.meter-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.shap-bar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-card);
+  padding: 6px 10px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+  font-size: 0.8rem;
+}
+
+.copilot-box {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 12px;
+  font-size: 0.83rem;
+}
+
+.btn-group {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.btn {
+  padding: 7px 13px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  font-weight: 600;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.btn-danger {
+  background: var(--accent-red);
+  color: white;
+  border-color: var(--accent-red);
+}
+
+.btn-teal {
+  background: var(--accent-teal);
+  color: #042f2e;
+  border-color: var(--accent-teal);
+}

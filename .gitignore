@@ -1,0 +1,34 @@
+# Data & large artifacts
+data/raw/
+data/interim/
+data/processed/*.parquet
+data/processed/*.csv
+results/models/*.pkl
+results/models/*.json
+results/models/*.ubj
+results/kaggle_output/
+kaggle_runs/
+models/v3_final_artifacts.tar.gz
+
+# Local databases
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Virtual env & Python cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Node / React
+dashboard/node_modules/
+dashboard/dist/
+
+# Secrets
+.env
+kaggle.json

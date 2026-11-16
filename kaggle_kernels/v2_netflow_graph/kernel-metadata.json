@@ -1,0 +1,19 @@
+{
+  "id": "bishalchowdhury01/robust-v2-netflow-graph-and-sscl",
+  "title": "ROBUST v2 NetFlow Graph and SSCL",
+  "code_file": "run_v2_cloud_pipeline.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "dhoogla/nfunswnb15v2",
+    "dhoogla/nftoniotv2",
+    "dhoogla/nfcsecicids2018v2",
+    "dhoogla/nfbotiotv2"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

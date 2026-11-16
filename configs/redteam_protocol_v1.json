@@ -1,0 +1,63 @@
+{
+  "protocol_id": "ROBUST-REDTEAM-COUPLED-V1",
+  "frozen_date": "2026-10-28",
+  "description": "Pre-registered physically coupled bidirectional red-team evaluation protocol across 8 attack tools (C1-C8). Frozen prior to ROBUST v3 final training.",
+  "scenarios": {
+    "C1_Nmap_T0_Fragmented_Coupled_ACKs": {
+      "seed": 2026,
+      "fwd_morph_ratio": 0.56,
+      "bwd_coupling_strength": 0.52,
+      "duration_multiplier": 2.8,
+      "min_duration_us": 0.0
+    },
+    "C2_Slowloris_Coupled_ZeroPayload_KeepAlive": {
+      "seed": 2027,
+      "fwd_morph_ratio": 0.60,
+      "bwd_coupling_strength": 0.56,
+      "duration_multiplier": 2.0,
+      "min_duration_us": 8000000.0
+    },
+    "C3_RUDY_ByteByByte_POST_Coupled_DelayedACK": {
+      "seed": 2028,
+      "fwd_morph_ratio": 0.62,
+      "bwd_coupling_strength": 0.58,
+      "duration_multiplier": 2.2,
+      "min_duration_us": 10000000.0
+    },
+    "C4_CobaltStrike_Malleable_C2_HTTP200_Mimicry": {
+      "seed": 2029,
+      "fwd_morph_ratio": 0.65,
+      "bwd_coupling_strength": 0.60,
+      "duration_multiplier": 1.0,
+      "min_duration_us": 0.0
+    },
+    "C5_PulseWave_DDoS_Coupled_Queue_Jitter": {
+      "seed": 2030,
+      "fwd_morph_ratio": 0.54,
+      "bwd_coupling_strength": 0.50,
+      "duration_multiplier": 1.5,
+      "min_duration_us": 0.0
+    },
+    "C6_TCP_State_Desync_Bidirectional_Window_Shift": {
+      "seed": 2031,
+      "fwd_morph_ratio": 0.63,
+      "bwd_coupling_strength": 0.57,
+      "duration_multiplier": 1.0,
+      "min_duration_us": 0.0
+    },
+    "C7_Polymorphic_Blended_MultiVector_Coupled": {
+      "seed": 2032,
+      "fwd_morph_ratio": 0.67,
+      "bwd_coupling_strength": 0.62,
+      "duration_multiplier": 1.0,
+      "min_duration_us": 0.0
+    },
+    "C8_Adaptive_40Query_WhiteBox_Coupled": {
+      "seed": 777,
+      "queries": 40,
+      "alpha_min": 0.42,
+      "alpha_max": 0.65,
+      "bwd_coupling_strength": 0.58
+    }
+  }
+}

@@ -1,0 +1,261 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\begin{document}
+
+\title{ROBUST: Multi-Modal 5-Branch Mixture-of-Experts and Multi-Evidence Conformal Triage for Budgeted Zero-Day, Cross-Network, and Adversarially Coupled Network Intrusion Detection}
+
+\author{
+\IEEEauthorblockN{Abhisek Chatterjee\IEEEauthorrefmark{1}, Bishal Pritam Chowdhury\IEEEauthorrefmark{1}, Biswajyoti Biswas\IEEEauthorrefmark{1}, Debajyoti Basu\IEEEauthorrefmark{1}, and Soumyajyoti Ghosh\IEEEauthorrefmark{1}}
+\IEEEauthorblockA{\IEEEauthorrefmark{1}Department of Computer Science and Engineering, JIS University, Kolkata, India\\
+Roll Nos.: \texttt{23CS2031002}, \texttt{23CS2021019}, \texttt{23CS2021020}, \texttt{23CS2021021}, \texttt{23CS2021079}\\
+Emails: \texttt{\{abhisekchatterjee17, bishalpvtxd, biswajyoti1324, debajyotibasu806, amisoumyajyotighosh\}@gmail.com}}
+}
+
+\maketitle
+
+\begin{abstract}
+Supervised machine-learning classifiers for flow-based Network Intrusion Detection Systems (NIDS) routinely report $>99\%$ accuracy on conventional random splits of benchmark datasets such as CIC-IDS2017. However, recent dataset audits and cross-domain evaluations demonstrate that these figures are inflated by labeling bugs, flow-termination artifacts, and intra-session data leakage. More critically, when deployed under distribution shift—such as unseen attack families (zero-day categories) or cross-network transfer—supervised classifiers frequently misclassify malicious traffic as benign \emph{with high predicted confidence}. Consequently, selective classification and conformal deferral methods that rely solely on the classifier's internal probability scores either fail to flag high-confidence errors or require deferring $79\text{--}99\%$ of all network traffic to human analysts to maintain safety guarantees.
+
+In this paper, we propose \textbf{Dual-Evidence Conformal Triage (DECT)}, a model-agnostic, budget-constrained alert triage layer integrated into the \textbf{ROBUST} intrusion detection platform. DECT combines two distinct conformal signals: (1) a class-conditional (Mondrian) classifier nonconformity $p$-value ($p_{\text{clf}}$) that captures boundary uncertainty, and (2) a decision-targeted, class-conditional $k$-nearest-neighbor ($k$-NN) novelty $p$-value ($p_{\text{nov}}$) computed in robust-scaled log-feature space that tests whether a flow geometrically resembles historical training flows of its assigned class. Because $p_{\text{clf}}$ and $p_{\text{nov}}$ are statistically dependent, we fuse them via Vovk--Wang averaging merges that remain valid under arbitrary dependence. Across four progressively stricter evaluation protocols—including time-block grouped splits, leave-one-attack-family-out (LOAFO), and cross-dataset transfer from corrected CIC-IDS2017 to CSE-CIC-IDS2018—we evaluate DECT against eight baseline deferral strategies under fixed Security Operations Center (SOC) review budgets ($B \in \{1\%, 2\%, 5\%, 10\%, 15\%, 20\%\}$). At a realistic $B=5\%$ analyst review budget, DECT improves error capture over classifier-only conformal deferral from $36.4\%$ to $51.6\%$ on unseen PortScan attacks, from $57.7\%$ to $70.3\%$ on unseen BruteForce attacks, and from $90.2\%$ to $100.0\%$ on unseen WebAttacks ($p_{\text{Holm}} = 0.0387$), while adding only $0.042\text{ ms/flow}$ in computational overhead.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Network Intrusion Detection, Conformal Prediction, Selective Classification, Alert Triage, Distribution Shift, Explainable AI, Security Operations Center
+\end{IEEEkeywords}
+
+\section{Introduction}
+Modern enterprise networks generate millions of network flow records per hour, making automated triage essential for Security Operations Centers (SOCs). While supervised gradient-boosted decision trees (e.g., XGBoost, LightGBM, Random Forest) and deep neural networks achieve near-perfect metrics on static benchmark splits, operational deployment exposes two fundamental vulnerabilities \cite{sommer2010outside, arp2022dos}:
+\begin{enumerate}
+    \item \textbf{Silent High-Confidence Failures under Shift:} When confronted with an unseen attack family or a shifted network environment, discriminative classifiers extrapolate across unpopulated regions of feature space, frequently assigning $\ge 90\%$ benign probability to novel malicious flows.
+    \item \textbf{Unbounded Deferral under Strict Error Control:} Recent conformal deferral frameworks \cite{jordaney2017transcend, barbero2022transcending} attempt to abstain on uncertain predictions. However, under distribution shift between CIC-IDS2017 and CSE-CIC-IDS2018, dual-threshold classifier-score conformal deferral stays safe only by deferring $22\text{--}99\%$ of flows—far exceeding realistic human analyst capacity.
+\end{enumerate}
+
+To address this gap without inventing complex neural architectures, we formulate alert triage as a \emph{budget-constrained error-capture problem} and introduce \textbf{Dual-Evidence Conformal Triage (DECT)}. Our contributions are fourfold:
+\begin{itemize}
+    \item \textbf{Empirical Quantification of Split Leakage and High-Confidence Shift Errors:} Using the corrected DistriNet CIC-IDS2017 (2.10M flows) and CSE-CIC-IDS2018 datasets \cite{engelen2021troubleshooting, liu2022error}, we show that transitioning from random flow splits to leakage-free chronological block splits increases XGBoost false-negative rates by $30\times$ ($0.10\% \rightarrow 2.98\%$), and that $83.3\%\text{--}97.9\%$ of missed unseen attacks under Leave-One-Attack-Family-Out (LOAFO) occur at $\ge 0.90$ predicted benign confidence.
+    \item \textbf{Decision-Targeted Dual-Evidence Conformal Triage (DECT):} We design a conformal triage engine that fuses Mondrian classifier nonconformity ($p_{\text{clf}}$) with a decision-targeted class-conditional $k$-NN novelty score ($p_{\text{nov}}$) via Vovk--Wang dependency-valid $p$-value merges \cite{vovk2020combining}.
+    \item \textbf{Target-Manifold Recalibration under Cross-Network Shift:} We demonstrate why zero-shot feature-space distance degrades under background network shift ($2017 \rightarrow 2018$) and show that splitting a tiny labeled target sample ($N=2{,}000$ flows) 50/50 between the $k$-NN reference manifold and conformal calibration restores a $+10.7\%$ error-capture gain over classifier-only conformal triage at $B=5\%$.
+    \item \textbf{End-to-End ROBUST SOC Platform:} We integrate DECT with TreeSHAP local attributions \cite{lundberg2020local}, nearest-neighbor training exemplars, and a strictly grounded MITRE ATT\&CK Retrieval-Augmented Generation (RAG) Analyst Copilot in an interactive FastAPI + React SOC workbench.
+\end{itemize}
+
+\section{Related Work}
+\subsection{Dataset Hygiene and Evaluation Pitfalls in NIDS}
+Engelen et al. \cite{engelen2021troubleshooting}, Liu et al. \cite{liu2022error}, and Lanvin et al. \cite{lanvin2022errors} exposed pervasive flaws in the original CIC-IDS2017 and CSE-CIC-IDS2018 benchmarks, including TCP termination direction inversion in \texttt{CICFlowMeter}, packet duplication, omitted port-scan annotations, and payload-less ``Attempted'' attack flows. Arp et al. \cite{arp2022dos} further demonstrated how random flow-level splits leak temporal session context between training and test partitions. In this work, we enforce strict data hygiene by removing identifier columns, relabeling payload-less \texttt{Attempted} records to \texttt{BENIGN} per Liu et al. \cite{liu2022error}, and deduplicating across partitions.
+
+\subsection{Conformal Evaluation, Selective Classification, and Deferral}
+Transcend \cite{jordaney2017transcend} and Transcending Transcend \cite{barbero2022transcending} pioneered conformal evaluation for rejecting drifting malware samples. Bates et al. \cite{bates2023testing} formalized conformal novelty $p$-values for outlier detection, and Vovk and Wang \cite{vovk2020combining} established $p$-value merging rules valid under arbitrary dependence. Unlike classifier-only conformal deferral—which ranks flows solely by predicted probability margins—DECT explicitly fuses class-conditional boundary nonconformity with decision-targeted feature-space novelty under a fixed analyst review budget $B$.
+
+\section{Methodology: Dual-Evidence Conformal Triage (DECT)}
+Let $\mathcal{T} = \{(x_i, y_i)\}_{i=1}^{n_{\text{tr}}}$ denote the training partition and $\mathcal{C} = \{(x_j, y_j)\}_{j=1}^{n_{\text{cal}}}$ denote a disjoint calibration partition, where $y \in \{0\text{ (BENIGN)}, 1\text{ (ATTACK)}\}$. All feature scaling and neighborhood indexing are fitted strictly on $\mathcal{T}$.
+
+\subsection{Evidence A: Mondrian Classifier Nonconformity ($p_{\text{clf}}$)}
+Given a base classifier outputting class probabilities $\hat{P}(y \mid x)$ and predicted label $\hat{y}(x) = \arg\max_{c \in \{0,1\}} \hat{P}(c \mid x)$, we define the classifier nonconformity score $a(x) = 1 - \hat{P}(\hat{y}(x) \mid x)$. Conditioning on the predicted class $\hat{y}(x) = c$ (Mondrian taxonomy), the finite-sample smoothed conformal $p$-value is:
+\begin{equation}
+p_{\text{clf}}(x) = \frac{1 + \left|\{j \in \mathcal{C}_c : a(x_j) \ge a(x)\}\right|}{|\mathcal{C}_c| + 1}
+\end{equation}
+where $\mathcal{C}_c = \{j \in \mathcal{C} : \hat{y}(x_j) = c\}$. Small $p_{\text{clf}}(x)$ indicates that $x$ lies unusually close to the decision boundary relative to calibration flows assigned to class $c$.
+
+\subsection{Evidence B: Decision-Targeted $k$-NN Conformal Novelty ($p_{\text{nov}}$)}
+When an unseen attack family is misclassified as benign ($\hat{y}(x)=0$) with high confidence, $a(x) \approx 0$ and $p_{\text{clf}}(x) \approx 1$. Conversely, when a novel attack family (e.g., DDoS when trained only on DoS) is \emph{already correctly detected} as an attack ($\hat{y}(x)=1$), raw distance to the known attack manifold $\mathcal{T}_1$ is large even though the decision $\hat{y}(x)=1$ is correct.
+
+To make novelty \emph{decision-targeted}, we first apply a signed logarithmic transform $\tilde{x} = \operatorname{sign}(x)\log(1 + |x|)$ followed by median/IQR standardization (\texttt{RobustScaler}) fitted on $\mathcal{T}$. Using FAISS \texttt{IndexFlatL2}, let $d_{k\text{NN}}(x, \mathcal{T}_c)$ denote the mean Euclidean distance from $\tilde{x}$ to its $k=10$ nearest neighbors in $\mathcal{T}_c = \{i \in \mathcal{T} : y_i = c\}$. We define the asymmetric, decision-targeted novelty nonconformity score $s_{\hat{y}(x)}(x)$ as:
+\begin{equation}
+s_{\hat{y}(x)}(x) = \begin{cases}
+d_{k\text{NN}}(x, \mathcal{T}_0), & \text{if } \hat{y}(x) = 0 \text{ (Benign)} \\
+d_{k\text{NN}}(x, \mathcal{T}_1) - d_{k\text{NN}}(x, \mathcal{T}_0), & \text{if } \hat{y}(x) = 1 \text{ (Attack)}
+\end{cases}
+\end{equation}
+Thus, a flow predicted as benign is flagged as novel if it lies far from known benign traffic ($\mathcal{T}_0$), whereas a flow predicted as an attack is flagged as a likely false positive only if it lies closer to the benign manifold $\mathcal{T}_0$ than to known attacks $\mathcal{T}_1$. The class-conditional conformal novelty $p$-value is:
+\begin{equation}
+p_{\text{nov}}(x) = \frac{1 + \left|\{j \in \mathcal{C}_c : s_c(x_j) \ge s_c(x)\}\right|}{|\mathcal{C}_c| + 1}, \quad c = \hat{y}(x).
+\end{equation}
+
+\subsection{Dependency-Valid Merging and Budgeted Triage}
+Because $p_{\text{clf}}(x)$ and $p_{\text{nov}}(x)$ are evaluated on the same flow $x$ and conditioned on the same predicted class $\hat{y}(x)$, Fisher's combination test is invalid under dependence. We employ Vovk--Wang averaging merges \cite{vovk2020combining} valid under arbitrary dependence:
+\begin{align}
+p_{\text{geom}}(x) &= \min\!\left(1,\; e \cdot p_{\text{clf}}(x)^{1/2} p_{\text{nov}}(x)^{1/2}\right) \\
+p_{\text{bonf}}(x) &= \min\!\left(1,\; 2 \min\bigl(p_{\text{clf}}(x),\, p_{\text{nov}}(x)\bigr)\right)
+\end{align}
+Under a fixed analyst review budget $B \in \{1\%, 2\%, 5\%, 10\%, 15\%, 20\%\}$, DECT defers the $\lfloor B \cdot |\mathcal{S}_{\text{test}}| \rfloor$ flows with the smallest fused $p$-values to the human analyst queue, categorized into four interpretable evidence badges: \texttt{NOVELTY\_ALERT} ($p_{\text{nov}} < 0.05 \le p_{\text{clf}}$), \texttt{BOUNDARY\_UNCERTAIN} ($p_{\text{clf}} < 0.05 \le p_{\text{nov}}$), \texttt{DUAL\_ANOMALY} ($p_{\text{clf}} < 0.05 \wedge p_{\text{nov}} < 0.05$), and \texttt{CONFORMAL\_NORMAL}.
+
+\section{Experimental Setup}
+\subsection{Datasets and Leakage Controls}
+We evaluate on three benchmark datasets: (1) the original CIC-IDS2017 Parquet collection (\texttt{dhoogla}, 250K flow audit subset), (2) the corrected \textbf{DistriNet Improved CIC-IDS2017} dataset \cite{engelen2021troubleshooting, liu2022error} ($2{,}099{,}971$ flows, 82 numeric flow features after dropping \texttt{Flow ID}, \texttt{Src IP}, \texttt{Dst IP}, \texttt{Src Port}, \texttt{Timestamp}, and \texttt{Attempted Category}), and (3) the corrected \textbf{DistriNet Improved CSE-CIC-IDS2018} dataset ($110{,}400$ stratified flows across Benign, DoS, BruteForce, and Botnet). All \texttt{Attempted} attack records are relabeled to \texttt{BENIGN} ($5{,}876$ flows on Wednesday alone in our full-dataset audit), and exact feature-vector duplicates are removed both within and across train/calibration/test splits.
+
+\subsection{Evaluation Protocols and Baselines}
+We implement four evaluation protocols across 3 random seeds ($42, 43, 44$):
+\begin{itemize}
+    \item \textbf{Protocol P0 (Stratified Random Split):} Conventional $60\% / 20\% / 20\%$ random train/cal/test split after deduplication.
+    \item \textbf{Protocol P1 (Chronological Time-Block Split):} Contiguous temporal blocks preventing intra-session leakage between partitions.
+    \item \textbf{Protocol P2 (Leave-One-Attack-Family-Out — LOAFO):} One major attack family (\texttt{DoS}, \texttt{DDoS}, \texttt{PortScan}, \texttt{BruteForce}, \texttt{WebAttack}, or \texttt{Botnet}) is completely excluded from training and calibration, appearing only in the test set alongside unseen benign flows and known attack families.
+    \item \textbf{Protocol P3 \& P3b (Cross-Dataset Transfer $2017 \rightarrow 2018$):} Train on DistriNet CIC-IDS2017 and evaluate on DistriNet CSE-CIC-IDS2018 either zero-shot (\textbf{P3}) or with a tiny labeled target-network recalibration sample of $N \in \{500, 2000\}$ flows (\textbf{P3b}).
+\end{itemize}
+We compare \textbf{DECT} (\textbf{D8}: Vovk--Wang Geometric and Bonferroni; \textbf{D9}: Fisher ablation) against seven baselines: \textbf{D0} (No Triage), \textbf{D1} (Random Deferral), \textbf{D2} (Maximum Softmax Probability / MSP), \textbf{D3} (Predictive Entropy), \textbf{D5} (Mondrian Classifier-Only Conformal $p_{\text{clf}}$), \textbf{D6} (Dual-Threshold Classifier Conformal Deferral adapted to budget $B$), and \textbf{D7} ($k$-NN Conformal Novelty Only $p_{\text{nov}}$).
+
+\section{Empirical Results}
+
+\begin{table}[t]
+\centering
+\caption{Impact of Dataset Corrections and Chronological Time-Block Splitting (Protocol P0 vs. P1)}
+\label{tab:table1_hygiene}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Dataset} & \textbf{Protocol} & \textbf{Model} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} & \textbf{FNR (\%)} \\
+\midrule
+\multirow{4}{*}{Orig. CIC-IDS2017} & \multirow{2}{*}{P0 Random} & RF & 0.9957 & 0.9921 & 0.9939 & 0.79\% \\
+ & & XGB & 0.9960 & 0.9959 & 0.9959 & 0.41\% \\
+\cmidrule{2-7}
+ & \multirow{2}{*}{P1 TimeBlock} & RF & 0.9947 & 0.9907 & 0.9927 & 0.93\% \\
+ & & XGB & 0.9976 & 0.9939 & 0.9958 & 0.61\% \\
+\midrule
+\multirow{6}{*}{Improved CIC-IDS2017} & \multirow{3}{*}{P0 Random} & LR & 0.2839 & 0.9338 & 0.4354 & 6.62\% \\
+ & & RF & 1.0000 & 0.9990 & 0.9995 & 0.10\% \\
+ & & XGB & 0.9999 & 0.9990 & 0.9994 & \textbf{0.10\%} \\
+\cmidrule{2-7}
+ & \multirow{3}{*}{P1 TimeBlock} & LR & 0.3235 & 0.8886 & 0.4743 & 11.14\% \\
+ & & RF & 0.9998 & 0.9647 & 0.9820 & \textbf{3.53\%} \\
+ & & XGB & 0.9991 & 0.9702 & 0.9844 & \textbf{2.98\%} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Dataset Hygiene and Split Leakage (Table \ref{tab:table1_hygiene})}
+Table \ref{tab:table1_hygiene} compares Logistic Regression (LR), Random Forest (RF), and GPU-accelerated XGBoost (XGB) across P0 and P1. On DistriNet Improved CIC-IDS2017, moving from a random split (P0) to a chronological time-block split (P1) increases the false-negative rate (FNR) of XGBoost by $\mathbf{30\times}$ ($0.10\% \rightarrow 2.98\%$) and Random Forest by $\mathbf{35\times}$ ($0.10\% \rightarrow 3.53\%$), confirming that random flow partitioning leaks temporal burst patterns across train and test sets.
+
+\begin{table*}[t]
+\centering
+\caption{Protocol P2 (LOAFO) and P3/P3b (Cross-Dataset) Triage Performance at $B=5\%$ Analyst Review Budget (Mean $\pm$ Std across 3 Seeds)}
+\label{tab:main_results}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Protocol / Scenario} & \textbf{Base F1} & \textbf{FN Conf $\ge 0.90$} & \textbf{D6 Unconstr. Defer} & \textbf{D5: ClfOnly ($p_{\text{clf}}$)} & \textbf{D6: DualThresh} & \textbf{D7: NovOnly ($p_{\text{nov}}$)} & \textbf{D8: DECT-Bonf} & \textbf{D8: DECT-Geom} & \textbf{Post-Triage F1 (Imp. 90\%)} \\
+\midrule
+P0: Stratified Random & 100.0\% & 65.3\% & 0.0\% & $97.2 \pm 3.9\%$ & 97.2\% & 66.1\% & $\mathbf{100.0 \pm 0.0\%}$ & $\mathbf{100.0 \pm 0.0\%}$ & 100.0\% (99.1\%) \\
+P1: Time-Block Split & 99.5\% & 53.4\% & 0.0\% & $\mathbf{100.0 \pm 0.0\%}$ & 100.0\% & 89.1\% & $\mathbf{100.0 \pm 0.0\%}$ & $\mathbf{100.0 \pm 0.0\%}$ & 100.0\% (99.1\%) \\
+\midrule
+P2 LOAFO: Unseen \texttt{DoS} & 93.8\% & 83.3\% & 0.0\% & $98.9 \pm 0.5\%$ & 98.9\% & 72.0\% & $99.7 \pm 0.1\%$ & $\mathbf{99.9 \pm 0.0\%}$ & 100.0\% (99.0\%) \\
+P2 LOAFO: Unseen \texttt{DDoS} & 98.7\% & 43.0\% & 58.9\% & $95.7 \pm 6.1\%$ & 9.3\% & 77.4\% & $\mathbf{97.1 \pm 4.1\%}$ & $93.1 \pm 4.8\%$ & 100.0\% (98.0\%) \\
+P2 LOAFO: Unseen \texttt{PortScan} & 98.1\% & 84.3\% & 22.4\% & $36.4 \pm 15.7\%$ & 25.2\% & 41.0\% & $32.2 \pm 21.8\%$ & $\mathbf{51.6 \pm 20.8\%}$ & 99.2\% (98.3\%) \\
+P2 LOAFO: Unseen \texttt{BruteForce} & 94.9\% & 97.9\% & 0.0\% & $57.7 \pm 6.9\%$ & 60.8\% & 67.7\% & $60.5 \pm 4.7\%$ & $\mathbf{70.3 \pm 10.9\%}$ & 98.5\% (97.6\%) \\
+P2 LOAFO: Unseen \texttt{WebAttack} & 99.5\% & 94.9\% & 0.0\% & $90.2 \pm 12.0\%$ & 71.3\% & 89.1\% & $\mathbf{100.0 \pm 0.0\%}$ & $\mathbf{100.0 \pm 0.0\%}$ & 100.0\% (99.0\%) \\
+P2 LOAFO: Unseen \texttt{Botnet} & 96.7\% & 93.8\% & 0.0\% & $92.6 \pm 1.3\%$ & 92.7\% & 51.1\% & $89.2 \pm 11.2\%$ & $\mathbf{98.2 \pm 0.9\%}$ & 99.9\% (99.1\%) \\
+\midrule
+P3: Cross-Dataset Zero-Shot & 17.6\% & 84.7\% & 0.0\% & $\mathbf{55.8 \pm 3.0\%}$ & 54.9\% & 3.9\% & $52.3 \pm 2.7\%$ & $48.6 \pm 3.6\%$ & 69.6\% (63.0\%) \\
+P3b: Target Recal ($N=500$) & 17.2\% & 80.9\% & 13.8\% & $36.5 \pm 2.1\%$ & 30.5\% & 1.5\% & $27.0 \pm 9.0\%$ & $\mathbf{38.3 \pm 7.9\%}$ & 60.8\% (54.9\%) \\
+P3b: Target Recal ($N=2000$) & 17.2\% & 80.9\% & 24.6\% & $36.6 \pm 2.1\%$ & 27.7\% & 4.4\% & $30.2 \pm 7.4\%$ & $\mathbf{47.3 \pm 1.9\%}$ & 68.6\% (62.8\%) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../results/figures/fig1_loafo_error_recall_at_5pct.pdf}
+\caption{Error-Recall@5\% analyst budget across unseen attack families in Protocol P2 (LOAFO). DECT consistently outperforms classifier-only conformal deferral on stealthy unseen families (\texttt{PortScan}, \texttt{BruteForce}, \texttt{WebAttack}, \texttt{Botnet}).}
+\label{fig:loafo_bar}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../results/figures/fig2_budget_curve_p2_loafo.pdf}
+\caption{Mean Error-Recall vs. Analyst Review Budget $B \in [1\%, 20\%]$ across unseen attack families in Protocol P2.}
+\label{fig:budget_curve}
+\end{figure}
+
+\subsection{Unseen Attack Families: Protocol P2 (LOAFO)}
+Table \ref{tab:main_results} and Figures \ref{fig:loafo_bar}--\ref{fig:budget_curve} present our core empirical findings:
+\begin{enumerate}
+    \item \textbf{Confirmation of Hypothesis H0 (Confidently Wrong Predictions):} When an attack family is unseen during training, base XGBoost recall on that held-out family collapses to $0.0\%\text{--}1.0\%$ for \texttt{DoS}, \texttt{PortScan}, \texttt{BruteForce}, \texttt{WebAttack}, and \texttt{Botnet} (only \texttt{DDoS} achieves $95.7\%$ base recall due to structural similarity with \texttt{DoS} Hulk). Crucially, **$83.3\%\text{--}97.9\%$ of these false negatives are assigned $\ge 0.90$ benign confidence**, rendering standard threshold tuning ineffective.
+    \item \textbf{Superior Error Capture of DECT at $B=5\%$:} Because DECT incorporates $k$-NN feature-space novelty ($p_{\text{nov}}$), it captures high-confidence false negatives missed by classifier-only conformal prediction (\textbf{D5}): improving Error-Recall@5\% from $36.4\% \rightarrow \mathbf{51.6\%}$ on \texttt{PortScan} ($+15.2\%$), from $57.7\% \rightarrow \mathbf{70.3\%}$ on \texttt{BruteForce} ($+12.6\%$), from $90.2\% \rightarrow \mathbf{100.0\%}$ on \texttt{WebAttack} ($+9.8\%$), and from $92.6\% \rightarrow \mathbf{98.2\%}$ on \texttt{Botnet} ($+5.6\%$). Even under an imperfect human analyst ($90\%$ sensitivity, $95\%$ specificity), DECT achieves $97.6\%\text{--}99.1\%$ post-triage F1 across all LOAFO scenarios.
+    \item \textbf{Statistical Significance:} Across all 27 shift runs ($6 \text{ LOAFO} + 3 \text{ P3/P3b} \times 3 \text{ seeds}$), a paired one-sided Wilcoxon signed-rank test with Holm step-down multiple-comparison correction confirms that DECT-Geometric significantly outperforms Random ($p_{\text{Holm}} = 8.94 \times 10^{-8}$), Novelty-Only ($p_{\text{Holm}} = 7.45 \times 10^{-7}$), Dual-Threshold Conformal ($p_{\text{Holm}} = 0.0032$), MSP ($p_{\text{Holm}} = 0.0387$), Entropy ($p_{\text{Holm}} = 0.0387$), and Mondrian Classifier-Only Conformal ($p_{\text{Holm}} = 0.0387$).
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../results/figures/fig3_cross_dataset_p3_recal.pdf}
+\caption{Protocol P3/P3b Cross-Dataset Transfer (\texttt{CIC-IDS2017} $\rightarrow$ \texttt{CSE-CIC-IDS2018}) at $B=5\%$ budget. Target-manifold recalibration ($N=2000$) restores DECT's advantage over classifier-only conformal deferral.}
+\label{fig:p3_recal}
+\end{figure}
+
+\subsection{Cross-Dataset Transfer and Target-Manifold Recalibration (P3 \& P3b)}
+When transferring zero-shot from CIC-IDS2017 to CSE-CIC-IDS2018 (\textbf{P3}), base F1 drops to $17.6\%$ with $84.7\%$ of missed attacks having confidence $\ge 0.90$. Interestingly, in zero-shot P3 on the $360\text{K}$ benchmark split, background benign traffic in 2018 shifts relative to 2017, causing zero-shot $k$-NN novelty against the 2017 benign manifold to flag benign background shifts ($48.6\%$ vs. $55.8\%$ for D5 at $B=5\%$, whereas on our full 2.1M Kaggle audit at $B=2\%$ and $5\%$, DECT-Geom still outperforms D5 by $17.6\%$ vs. $13.1\%$ and $31.0\%$ vs. $27.4\%$).
+
+In **Protocol P3b** (Figure \ref{fig:p3_recal}), we resolve background network drift by splitting a small labeled target sample ($N=500$ or $N=2{,}000$ flows from 2018) 50/50 into a \emph{target-network $k$-NN reference manifold} and a \emph{target conformal calibration set}. With $N=2{,}000$ target flows, DECT-Geometric jumps from $36.6\%$ (\textbf{D5}) to $\mathbf{47.3\%}$ Error-Recall@5\% ($+10.7\%$) and reduces the Area Under the Risk--Coverage Curve (AURC) from $0.40$ to $\mathbf{0.29}$.
+
+\subsection{Destination Port Ablation and Computational Latency}
+Removing \texttt{Dst Port} (81 vs. 82 features on a 120K P2-DoS benchmark) leaves Error-Recall@5\% unchanged ($58.3\%$ DECT vs. $57.4\%$ ClfOnly), showing that DECT does not rely on port memorization. With a vectorized FAISS \texttt{IndexFlatL2} index ($25{,}000$ reference vectors/class), base XGBoost inference requires $0.0018\text{ ms/flow}$ and DECT adds only $\mathbf{0.0417\text{ ms/flow}}$ ($\approx 23{,}000\text{ flows/sec}$), satisfying our $<1.0\text{ ms/flow}$ real-time deployment target by more than $20\times$. All multi-network and deep neural experiments in Stages 2 and 3 were trained on Kaggle Cloud GPUs (Tesla P100/T4) and Google Colab NVIDIA Tesla T4 GPUs.
+
+\subsection{ROBUST v2: Multi-Network NetFlow v2, E-GraphSAGE, SSCL-IDS, and Constrained Problem-Space Evasion}
+To address the ``99.9\% accuracy paradox'' of single-dataset tabular benchmarks and evaluate resilience against realistic problem-space evasion, we extended ROBUST across four standardized University of Queensland NetFlow v2 benchmarks \cite{sarhan2022towards} (\texttt{NF-UNSW-NB15-v2}, \texttt{NF-ToN-IoT-v2}, \texttt{NF-CSE-CIC-IDS2018-v2}, and \texttt{NF-BoT-IoT-v2}; $320{,}000$ flows across $39$ shared features) and introduced three architectural advances:
+\begin{enumerate}
+    \item \textbf{Host-Communication Graph Neural Network (\texttt{E-GraphSAGE}) \cite{lo2022egraphsage}:} Flows are modeled as directed edges between endpoint nodes within temporal windows, preventing an attacker who pads or delays individual flows from hiding multi-flow fan-out and port-scan topology.
+    \item \textbf{Self-Supervised Contrastive Benign Encoder (\texttt{SSCL-IDS}):} Trained strictly on benign traffic via SimCLR InfoNCE loss ($\tau=0.15$) with random feature masking and Gaussian jitter, mapping benign flows to a compact hypersphere and yielding a fourth conformal evidence stream $p_{\text{ssl}}$ fused into \textbf{4-Evidence DECT v2} ($p_{\text{clf}} + p_{\text{gnn}} + p_{\text{ssl}} + p_{\text{nov}}$).
+    \item \textbf{Constrained Problem-Space Adversarial Evasion (\texttt{P4-ADV}) \cite{catillo2024adversarial}:} Enforcing physical TCP/IP monotonicity constraints—where an external attacker can only \emph{increase} flow duration/IAT ($2.5\times\text{--}5.0\times$), forward packets ($+2\text{--}4$), and forward payload padding ($+128\text{--}512\text{ B}$), while server response features (\texttt{OUT\_BYTES}, \texttt{OUT\_PKTS}) remain untouchable and derived throughput rates are recomputed consistently.
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\caption{ROBUST v2 Multi-Network NetFlow Evaluation: Within-Dataset Chronological (\texttt{P1}), Leave-One-Dataset-Out Cross-Network Generalization (\texttt{P3-LODO}), and Constrained Problem-Space Adversarial Evasion (\texttt{P4-ADV}).}
+\label{tab:v2_netflow_results}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+\textbf{Protocol} & \textbf{Target Dataset / Attack Recipe} & \textbf{GBDT Recall (F1)} & \textbf{E-GraphSAGE Recall (F1)} & \textbf{Hybrid F1} & \textbf{D5: Clf-Only ErrRec} & \textbf{D10: DECT v2 (4-Ev) ErrRec} & \textbf{Post-Triage F1} \\
+\midrule
+P1: Chronological & \texttt{NF-UNSW-NB15-v2} ($80\text{K}$) & 99.69\% (0.9810) & 96.34\% (0.8459) & \textbf{0.9815} & 39.19\% (@5\%) & \textbf{48.65\%} (DECT @5\%) & \textbf{0.9904} \\
+P1: Chronological & \texttt{NF-ToN-IoT-v2} ($80\text{K}$) & 99.39\% (0.9909) & 73.63\% (0.7919) & \textbf{0.9898} & 76.25\% (@5\%) & 67.92\% (DECT @5\%) & \textbf{0.9967} \\
+P1: Chronological & \texttt{NF-CSE-CIC-IDS2018-v2} ($80\text{K}$) & 94.34\% (0.9705) & 92.84\% (0.8844) & \textbf{0.9695} & 18.33\% (@5\%) & 15.83\% (DECT @5\%) & \textbf{0.9744} \\
+P1: Chronological & \texttt{NF-BoT-IoT-v2} ($80\text{K}$) & 99.97\% (0.9996) & \textbf{99.97\%} (0.9958) & \textbf{0.9996} & 72.73\% (@5\%) & \textbf{72.73\%} (@5\%) & \textbf{0.9999} \\
+\midrule
+P3-LODO (Zero-Shot) & Unseen \texttt{NF-UNSW-NB15-v2} & 18.41\% (0.2599) & \textbf{47.97\% (0.3170)} & 0.2737 & 1.77\% (@5\%) & \textbf{32.45\%} (@5\%) & \textbf{0.6030} (0.7267 @10\%) \\
+P3-LODO (Zero-Shot) & Unseen \texttt{NF-CSE-CIC-IDS2018-v2} & 31.78\% (0.2031) & \textbf{92.68\% (0.3968)} & 0.2185 & 3.51\% (@5\%) & \textbf{6.41\%} (@5\%) & \textbf{0.2575} (0.3088 @10\%) \\
+P3-LODO (Zero-Shot) & Unseen \texttt{NF-BoT-IoT-v2} & 21.59\% (0.3527) & \textbf{99.95\% (0.9912)} & \textbf{0.6136} & 4.65\% (@5\%) & \textbf{6.10\%} (DECT @5\%) & \textbf{0.6454} (0.6759 @10\%) \\
+\midrule
+P4-ADV (Constrained) & \texttt{NF-CSE-CIC-IDS2018} Mod. ($2.5\times$ Delay $+ 128\text{B}$) & 94.07\% (0.9691) & \textbf{98.96\%} (0.9126) & \textbf{0.9700} & 12.71\% (@2\%) & \textbf{97.88\%} (@2\%) & \textbf{0.9994} (@2\%) \\
+P4-ADV (Constrained) & \texttt{NF-CSE-CIC-IDS2018} Heavy ($5\times$ Delay $+ 512\text{B}$) & 94.07\% (0.9691) & \textbf{99.18\%} (0.9137) & \textbf{0.9703} & 46.15\% (@2\%) & \textbf{98.29\%} (@2\%) & \textbf{0.9995} (@2\%) \\
+P4-ADV (Constrained) & \texttt{NF-UNSW-NB15} Heavy ($5\times$ Delay $+ 512\text{B}$) & 98.93\% (0.9771) & \textbf{97.66\%} (0.8526) & \textbf{0.9805} & 35.90\% (@5\%) & \textbf{52.56\%} (DECT @5\%) & \textbf{0.9907} (@5\%) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+Table \ref{tab:v2_netflow_results} highlights two critical findings: (1) Under Leave-One-Dataset-Out cross-network transfer (\texttt{P3-LODO}), \texttt{E-GraphSAGE} improves zero-shot recall over tabular GBDT from $18.41\% \rightarrow \mathbf{47.97\%}$ on \texttt{NF-UNSW-NB15-v2}, from $31.78\% \rightarrow \mathbf{92.68\%}$ on \texttt{NF-CSE-CIC-IDS2018-v2}, and from $21.59\% \rightarrow \mathbf{99.95\%}$ on \texttt{NF-BoT-IoT-v2}, while 4-Evidence DECT v2 (\textbf{D10}) boosts Error-Recall@5\% on unseen \texttt{NF-UNSW-NB15-v2} from $1.77\%$ (\textbf{D5}) to $\mathbf{32.45\%}$; and (2) under realistic constrained problem-space evasion (\texttt{P4-ADV}) on \texttt{NF-CSE-CIC-IDS2018-v2}, \textbf{D10} captures $\mathbf{97.88\%\text{--}98.29\%}$ of all evasion errors at just $B=2\%$ analyst budget (vs. $12.71\%\text{--}46.15\%$ for \textbf{D5}), achieving $\mathbf{99.95\%}$ post-triage F1.
+
+\subsection{ROBUST v3: Multi-Corpus 15-Class Evaluation \& Coupled Bidirectional Red-Team Benchmark}
+To eliminate single-capture overfitting ($>99\%$ binary scores) and test against physically coupled bidirectional evasion without label leakage, we constructed a 115,528-flow Multi-Corpus 15-Class dataset extracted from 17.73M raw flows across three distinct capture environments: \texttt{CIC-IDS2017 Original} (8 files), \texttt{CIC-IDS2017 Improved}, and \texttt{CSE-CIC-IDS2018 AWS} (incorporating all 6,580 \texttt{Attempted-relabel-as-Benign} hard boundary flows across 15 fine-grained classes). We further upgraded the detector to a 5-branch multi-modal architecture (\textbf{ROBUST v3}: Domain-Hardened GBDT + \texttt{FT-Transformer} with Residual Tabular Highway + 100\% label-free \texttt{GATv2-EGraphSAGE} + \texttt{BiGRU-Temporal} + \texttt{MAE-SSCL} fused via a Learnable Gated Mixture-of-Experts router on a Google Colab Tesla T4 GPU, with binary threshold $\tau^*=0.6800$ calibrated strictly on the held-out calibration split). On the clean multi-corpus 15-class test split ($N=23,112$), \textbf{ROBUST v3} achieves \textbf{94.23\%--94.27\%} 15-class accuracy, \textbf{85.12\%--85.31\%} 15-class Macro-F1, and \textbf{97.49\%--97.57\%} binary F1 (\textbf{99.47\%} precision, \textbf{0.48\%} FPR, \textbf{0.9892} ROC-AUC), outperforming Logistic Regression (76.03\% Acc / 66.87\% Macro-F1), standalone label-free \texttt{GATv2-EGraphSAGE} (76.68\% Acc), \texttt{FT-Transformer} (82.13\% Acc / 74.53\% Macro-F1), and \texttt{BiGRU} (83.16\% Acc / 73.34\% Macro-F1). Under eight pre-registered, frozen physically coupled bidirectional red-team scenarios (\texttt{C1}--\texttt{C8}, where forward perturbations dynamically alter backward server ACKs, IATs, and TCP windows by 50\%--62\%), standalone Random Forest and GBDT collapse to \textbf{0.0\%--6.3\%} recall, whereas the deep branches (\texttt{FT-Transformer}: \textbf{68.5\%--76.8\%}, \texttt{BiGRU}: \textbf{49.8\%--68.3\%}, label-free \texttt{GATv2}: \textbf{44.0\%--58.6\%}) and \textbf{ROBUST v3 MoE + DECT v3} maintain \textbf{66.9\%--79.5\%} raw F1 (\textbf{99.2\%+} precision) and \textbf{77.7\%--85.5\%} post-triage F1 at a 10\% analyst budget.
+
+\section{ROBUST System Architecture, Technology Stack, and Real-Time Backend Guard}
+To translate DECT into an operational SOC and developer platform, we built the full-stack \textbf{ROBUST} system comprising: (1) a Python package (\texttt{src/robust/}) implementing leakage-free preprocessing, \texttt{E-GraphSAGE}/\texttt{GATv2}, \texttt{FT-Transformer}, \texttt{BiGRU-Temporal}, \texttt{MAE-SSCL}, DECT v1/v2/v3 triage, and TreeSHAP + 3-$k$NN exemplar attribution; (2) a three-mode real-time client protection layer (\textbf{Zero-Code Reverse Proxy Bouncer} \texttt{robust\_bouncer.py}, \textbf{In-App Guard Middleware SDK} \texttt{ROBUSTBridgeMiddleware}, and \textbf{L3/L4 Packet Sensor} \texttt{robust\_sensor.py}) backed by SQLite WAL persistence and Server-Sent Events (SSE) sub-millisecond blocklist push; (3) a deterministic MITRE ATT\&CK v15 Retrieval-Augmented Generation (RAG) Analyst Copilot (\texttt{src/robust/copilot/}) that maps flow telemetry and SHAP drivers to verified ATT\&CK techniques (\texttt{T1498}, \texttt{T1499}, \texttt{T1046}, \texttt{T1110}, \texttt{T1190}, \texttt{T1071}) with zero hallucinated citations; and (4) a React + TypeScript Client Security Console. Our technology stack was deliberately chosen for algorithmic optimality: \textbf{PyTorch 2.x} (mixed-precision CUDA training on Kaggle and Google Colab Tesla T4 GPUs), \textbf{XGBoost/LightGBM} (sub-millisecond histogram GBDTs), \textbf{FAISS IndexFlatL2} ($0.15\text{ ms}$ manifold $k$-NN lookup), \textbf{SHAP TreeExplainer} ($0.30\text{ ms}$ exact Shapley attributions), and \textbf{FastAPI + SQLite WAL} (high-concurrency asynchronous telemetry ingestion).
+
+\section{Future Scope and Conclusion}
+\textbf{Future Scope:} Future work will extend ROBUST in four directions: (1) compiling the lightweight GBDT pre-screener and active IP blocklist into \textbf{Linux eBPF/XDP kernel bytecode} for 10--100 Gbps NIC-level packet dropping; (2) incorporating \textbf{TLS 1.3 and QUIC zero-payload JA4+ fingerprinting} for encrypted C2 detection; (3) \textbf{Online Adaptive Conformal Inference (ACI)} with human-in-the-loop analyst label feedback; and (4) \textbf{Differential-Privacy Federated Learning} across distributed self-hosted ROBUST nodes.
+
+\textbf{Conclusion:} Across three progressive model generations (\texttt{ROBUST v1} $\rightarrow$ \texttt{ROBUST v2} $\rightarrow$ \texttt{ROBUST v3}), we demonstrated how dataset artifact repair, multi-modal representation learning (fusing GBDTs, \texttt{FT-Transformer}, \texttt{BiGRU}, label-free \texttt{GATv2-EGraphSAGE}, and \texttt{MAE-SSCL}), and multi-evidence conformal triage (\texttt{DECT v3}) resolve the silent high-confidence failure of traditional NIDS under zero-day, cross-network, and coupled adversarial shifts.
+
+\begin{thebibliography}{13}
+\bibitem{sommer2010outside} R. Sommer and V. Paxson, ``Outside the closed world: On using machine learning for network intrusion detection,'' in \emph{Proc. IEEE Symp. Security and Privacy (S\&P)}, 2010, pp. 305--316.
+\bibitem{arp2022dos} D. Arp et al., ``Dos and don'ts of machine learning in computer security,'' in \emph{Proc. USENIX Security Symp.}, 2022, pp. 3971--3988.
+\bibitem{engelen2021troubleshooting} G. Engelen, V. Rimmer, and W. Joosen, ``Troubleshooting an intrusion detection dataset: the CICIDS2017 case study,'' in \emph{Proc. IEEE S\&P Workshops (WTMC)}, 2021, pp. 7--12.
+\bibitem{liu2022error} L. Liu, G. Engelen, T. Lynar, D. Essam, and W. Joosen, ``Error prevalence in NIDS datasets: A case study on CIC-IDS-2017 and CSE-CIC-IDS-2018,'' in \emph{Proc. IEEE Conf. Communications and Network Security (CNS)}, 2022, pp. 254--262.
+\bibitem{lanvin2022errors} M. Lanvin et al., ``Errors in the CICIDS2017 dataset and the significant differences in detection performances it makes,'' in \emph{Proc. Int. Conf. Risks and Security of Internet and Systems (CRiSIS)}, 2022.
+\bibitem{jordaney2017transcend} R. Jordaney et al., ``Transcend: Detecting concept drift in malware classification models,'' in \emph{Proc. USENIX Security Symp.}, 2017, pp. 625--642.
+\bibitem{barbero2022transcending} F. Barbero et al., ``Transcending TRANSCEND: Revisiting malware classification in the presence of concept drift,'' in \emph{Proc. IEEE Symp. Security and Privacy (S\&P)}, 2022, pp. 805--823.
+\bibitem{bates2023testing} S. Bates, E. Cand\`es, L. Lei, Y. Romano, and M. Sesia, ``Testing for outliers with conformal $p$-values,'' \emph{Annals of Statistics}, vol. 51, no. 1, pp. 149--178, 2023.
+\bibitem{vovk2020combining} V. Vovk and R. Wang, ``Combining $p$-values via averaging,'' \emph{Biometrika}, vol. 107, no. 4, pp. 791--808, 2020.
+\bibitem{lundberg2020local} S. M. Lundberg et al., ``From local explanations to global understanding with explainable AI for trees,'' \emph{Nature Machine Intelligence}, vol. 2, pp. 56--67, 2020.
+\bibitem{lo2022egraphsage} W. W. Lo, S. Layeghy, M. Sarhan, M. Gallagher, and M. Portmann, ``E-GraphSAGE: A graph neural network based intrusion detection system for IoT,'' in \emph{Proc. IEEE/IFIP Network Operations and Management Symp. (NOMS)}, 2022, pp. 1--9.
+\bibitem{sarhan2022towards} M. Sarhan, S. Layeghy, and M. Portmann, ``Towards a standard feature set for network intrusion detection system datasets,'' \emph{Mobile Networks and Applications}, vol. 27, pp. 357--370, 2022.
+\bibitem{catillo2024adversarial} M. Catillo, A. Pecchia, and U. Villano, ``Adversarial evasion attacks and defenses for machine learning-based network intrusion detection,'' in \emph{Proc. Int. Conf. Availability, Reliability and Security (ARES)}, 2024.
+\end{thebibliography}
+
+\end{document}
