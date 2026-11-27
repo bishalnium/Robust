@@ -1,19 +1,38 @@
-# ROBUST — AI-Powered Network Threat Detection & Dual-Evidence Conformal Triage (DECT)
+# ROBUST — Real-Time Zero-Day & Evasion-Resistant Network Intrusion Detection Platform
 
-**Research Paper Title:** *When the Detector Is Confidently Wrong: Novelty-Aware, Budget-Constrained Triage for Flow-Based Intrusion Detection under Distribution Shift*
+## 🎯 The Problem It Solves
+
+Traditional AI/ML Network Intrusion Detection Systems (NIDS) look great in lab benchmarks—often claiming **99.9% accuracy**—but fail dangerously when deployed on real production networks and backend APIs:
+
+1. **Benchmark Illusion & Split Leakage:** Lab models trained on random train-test splits memorize burst timing and port shortcuts. On strict chronological time-block splits, XGBoost false-negative rates jump **$30\times$** ($0.10\% \rightarrow 2.98\%$).
+2. **Silent High-Confidence Zero-Day Failures:** When facing an unseen attack family (`LOAFO`) or traffic from a different network, supervised classifiers don't act "uncertain"—they misclassify **83.3%–97.9% of novel attacks as `BENIGN` with $\ge 90\%$ confidence**. Standard probability/entropy checks fail silently.
+3. **Collapse Under Realistic Problem-Space Evasion:** Attackers slow packet rates, pad payloads, or mimic benign bursts (`Slowloris`, `R.U.D.Y.`, `C2` beaconing), causing coupled shifts in server TCP ACKs and windows. Under our Coupled Bidirectional Red-Team Suite (`C1–C8`), standard Random Forests and GBDTs collapse to **0.00%–6.30% recall**.
+4. **Analyst Alert Fatigue & Zero Actionability:** Unsupervised anomaly detectors flood Security Operations Centers (SOCs) with false alarms (forcing **79%–99% deferral** under shift) without explaining *why* a flow was flagged or blocking attacks on live servers.
 
 ---
 
-## 1. Overview & Research Contribution
+## 🛠️ How ROBUST Solves It
 
-Conventional machine-learning Network Intrusion Detection Systems (NIDS) achieve $>99\%$ accuracy on random splits of datasets like CIC-IDS2017, yet fail silently under **unseen attack families** and **cross-network distribution shift**. Worse, existing uncertainty-deferral methods (including Maximum Softmax Probability and classifier-score conformal deferral) rely solely on the **classifier's own probability score**, which means:
-1. Under cross-dataset shift, unconstrained conformal deferral stays safe only by **deferring 79–99% of all traffic** to human analysts — an impossible workload for a real SOC.
-2. Under unseen-attack shift, supervised tree ensembles frequently misclassify novel attack families as `BENIGN` **with $>90\%$ confidence**, rendering classifier-only uncertainty blind to these stealth false negatives.
+ROBUST replaces fragile single-model detectors with a **multi-modal AI defense + mathematically budgeted conformal triage + live backend guard**:
 
-**DECT (Dual-Evidence Conformal Triage)** solves this under a **strict, fixed analyst review budget $B \in \{1\%, 2\%, 5\%, 10\%\}$**:
+1. **5-Branch Multi-Modal Ensemble (`ROBUST v3`):** Combines five diverse architectures trained across harmonized multi-corpus traffic (15 attack & benign classes, 77 leak-free flow features) so evasion against one model family is caught by the others:
+   - **Domain-Hardened GBDT (`XGBoost` + `LightGBM`)** for sharp protocol boundaries (`94.27%` 15-class accuracy).
+   - **Residual `FT-Transformer`** for cross-feature tabular self-attention (`68.5%–76.8%` recall under coupled evasion).
+   - **Residual `BiGRU-Temporal`** for packet cadence and directional phase dynamics.
+   - **Label-Free `GATv2-EGraphSAGE`** for structural host communication fan-out/fan-in topology (zero label leakage; lifts cross-network zero-shot recall up to **99.95%** on `NF-BoT-IoT-v2`).
+   - **Self-Supervised `MAE-SSCL`** trained purely on benign traffic to detect out-of-distribution reconstruction drift.
+2. **Budget-Constrained Multi-Evidence Conformal Triage (`DECT`):** Fuses **classifier boundary nonconformity ($p_{\text{clf}}$)**, **FAISS $k$-NN benign-manifold novelty ($p_{\text{nov}}$)**, **graph surprise ($p_{\text{gnn}}$)**, **self-supervised drift ($p_{\text{sscl}}$)**, and **ensemble disagreement ($p_{\text{ens}}$)** using dependency-valid Vovk–Wang merging. Instead of flooding analysts, DECT guarantees deferral stays strictly within a fixed SOC budget **$B \in \{1\%, 2\%, 5\%, 10\%\}$**—capturing up to **98.29%–100%** of evasion errors at $2\text{--}5\%$ budget and sustaining **77.71%–85.46% Post-Triage F1** against coupled evasion (`C1–C8`).
+3. **Sub-Millisecond Explainability & Grounded MITRE ATT&CK Copilot:** Pairs every alert with `TreeSHAP` feature drivers (`src/robust/explain/explainer.py`), nearest-neighbor calibration exemplars, and grounded MITRE ATT&CK playbooks (`src/robust/copilot/rag_copilot.py` covering `T1498`, `T1499`, `T1046`, etc.) that never override DECT triage dispositions.
+4. **Drop-In Real-Time Backend Protection:** Connects directly to external client applications via the **Guard & Bouncer Middleware** (`ROBUSTBridgeMiddleware` in `src/robust/bridge/middleware.py`), **Live Flow Sensor Agent** (`ROBUSTFlowSensorAgent` in `src/robust/bridge/sensor_agent.py`), and standalone **Protected Client Backend Demo** (`demo_client_backend.py`) with `403 Forbidden` IP blocklist enforcement and HMAC-SHA256 telemetry streaming.
+
+---
+
+## 1. Research Overview & Technical Foundations
+
+**Dual-Evidence Conformal Triage (`DECT v1 -> v3`)** guarantees finite-sample deferral control under a strict, fixed analyst review budget $B \in \{1\%, 2\%, 5\%, 10\%\}$:
 - **Evidence A (`p_clf`):** Class-conditional (Mondrian by predicted class $\hat{y}$) classifier nonconformity $p$-value.
-- **Evidence B (`p_nov`):** Class-conditional $k$-NN novelty conformal $p$-value in robust-scaled log-feature space (FAISS-accelerated), testing whether flow $x$ geometrically resembles historical training flows of class $\hat{y}$.
-- **Dependency-Valid Merging (`p_fuse`):** Fuses `p_clf` and `p_nov` via Vovk–Wang averaging / Bonferroni merging, which remains statistically valid under arbitrary dependency between the two signals.
+- **Evidence B (`p_nov`):** Class-conditional $k$-NN novelty conformal $p$-value in robust-scaled log-PCA subspace (FAISS `IndexFlatL2`), testing whether flow $x$ geometrically resembles historical training flows of class $\hat{y}$.
+- **Dependency-Valid Merging (`p_fuse`):** Fuses `p_clf`, `p_nov`, and deep representation $p$-values via Vovk–Wang averaging / Bonferroni merging, which remains statistically valid under arbitrary dependency between signals.
 
 ---
 
