@@ -1,0 +1,747 @@
+{
+  "model_name": "ROBUST v4 \u2014 TabM-PLE + BiMamba-Flow + ModernNCA + Hardened GBDT Trio + MAE-SVDD & ACI-DECT v4",
+  "version": "4.0.0-l4-sota",
+  "execution_platform": "Google Colab Cloud GPU (NVIDIA L4)",
+  "integrity_guarantees": {
+    "zero_test_modification": true,
+    "zero_pre_split_oversampling": true,
+    "zero_cross_split_duplicates": true,
+    "chronological_sequence_preserved": true,
+    "disjoint_meta_and_conformal_cal": true,
+    "strict_monotonic_problem_space_evasion": true,
+    "direct_adaptive_attack_against_v4": true
+  },
+  "dataset_summary": {
+    "raw_source_pool_rows": 67600000,
+    "train_flows": 147266,
+    "hardened_train_flows": 169212,
+    "cal_meta_flows": 22679,
+    "cal_conformal_flows": 22679,
+    "test_flows": 45376,
+    "num_features": 77,
+    "num_classes": 15,
+    "class_names": [
+      "Benign",
+      "DoS Hulk",
+      "DoS GoldenEye",
+      "DoS Slowloris",
+      "DoS Slowhttptest",
+      "DDoS",
+      "PortScan",
+      "Infiltration-PortScan",
+      "FTP-Patator",
+      "SSH-BruteForce",
+      "Botnet ARES",
+      "WebAttack-BruteForce",
+      "WebAttack-XSS",
+      "WebAttack-SQLi",
+      "Infiltration-Exfil"
+    ]
+  },
+  "meta_router_mean_weights": {
+    "Hardened_GBDT_Trio": 0.1165,
+    "TabM_PLE_ICLR25": 0.1011,
+    "BiMamba_Flow_SSM": 0.3657,
+    "ModernNCA_ICLR25": 0.4167
+  },
+  "clean_15class_benchmark": {
+    "Logistic_Regression": {
+      "acc_15class": 0.9419,
+      "macro_f1_15class": 0.7821,
+      "weighted_f1_15class": 0.9396,
+      "binary_f1": 0.9469,
+      "binary_precision": 0.972,
+      "binary_recall": 0.9232,
+      "webattack_xss_f1": 0.2353
+    },
+    "Random_Forest": {
+      "acc_15class": 0.9621,
+      "macro_f1_15class": 0.8755,
+      "weighted_f1_15class": 0.9605,
+      "binary_f1": 0.9575,
+      "binary_precision": 0.999,
+      "binary_recall": 0.9193,
+      "webattack_xss_f1": 0.3987
+    },
+    "Standard_XGBoost": {
+      "acc_15class": 0.9646,
+      "macro_f1_15class": 0.8806,
+      "weighted_f1_15class": 0.9637,
+      "binary_f1": 0.9711,
+      "binary_precision": 0.9984,
+      "binary_recall": 0.9454,
+      "webattack_xss_f1": 0.4207
+    },
+    "Branch1_Hardened_GBDT_Trio": {
+      "acc_15class": 0.9662,
+      "macro_f1_15class": 0.8818,
+      "weighted_f1_15class": 0.9654,
+      "binary_f1": 0.9738,
+      "binary_precision": 0.9977,
+      "binary_recall": 0.9511,
+      "webattack_xss_f1": 0.4094
+    },
+    "Branch2_TabM_PLE_ICLR25": {
+      "acc_15class": 0.9665,
+      "macro_f1_15class": 0.8649,
+      "weighted_f1_15class": 0.966,
+      "binary_f1": 0.9813,
+      "binary_precision": 0.9948,
+      "binary_recall": 0.9681,
+      "webattack_xss_f1": 0.4034
+    },
+    "Branch3_BiMamba_Flow_SSM": {
+      "acc_15class": 0.9597,
+      "macro_f1_15class": 0.8441,
+      "weighted_f1_15class": 0.9597,
+      "binary_f1": 0.9729,
+      "binary_precision": 0.9864,
+      "binary_recall": 0.9598,
+      "webattack_xss_f1": 0.8309
+    },
+    "Branch4_ModernNCA_ICLR25": {
+      "acc_15class": 0.9639,
+      "macro_f1_15class": 0.8719,
+      "weighted_f1_15class": 0.9633,
+      "binary_f1": 0.9731,
+      "binary_precision": 0.996,
+      "binary_recall": 0.9512,
+      "webattack_xss_f1": 0.4275
+    },
+    "ROBUST_v4_MetaRouter_SOTA": {
+      "acc_15class": 0.967,
+      "macro_f1_15class": 0.9236,
+      "weighted_f1_15class": 0.9666,
+      "binary_f1": 0.9818,
+      "binary_precision": 0.9983,
+      "binary_recall": 0.9659,
+      "webattack_xss_f1": 0.9288
+    }
+  },
+  "tabpfn_v2_benchmark": {
+    "status": "unavailable",
+    "reason": "cannot import name 'is_pandas_df' from 'sklearn.utils._dataframe' (/usr/local/lib/python3.13/dist-packages/sklearn/utils/_dataframe.py)"
+  },
+  "detailed_v4_summary": {
+    "acc_15class": 0.967,
+    "macro_f1_15class": 0.9236,
+    "weighted_f1_15class": 0.9666,
+    "mcc_15class": 0.9403,
+    "cohen_kappa_15class": 0.9397,
+    "binary_acc": 0.9877,
+    "binary_precision": 0.9983,
+    "binary_recall": 0.9659,
+    "binary_f1": 0.9818,
+    "binary_fpr": 0.00087,
+    "binary_specificity": 0.99913,
+    "binary_roc_auc": 0.98828,
+    "binary_pr_auc": 0.98997,
+    "binary_brier": 0.01098,
+    "tau_star": 0.52
+  },
+  "per_class_15_metrics": {
+    "Benign": {
+      "precision": 0.9825,
+      "recall": 0.9991,
+      "f1": 0.9908,
+      "support": 29835
+    },
+    "DoS Hulk": {
+      "precision": 0.996,
+      "recall": 0.867,
+      "f1": 0.927,
+      "support": 2000
+    },
+    "DoS GoldenEye": {
+      "precision": 0.972,
+      "recall": 0.95,
+      "f1": 0.9609,
+      "support": 1900
+    },
+    "DoS Slowloris": {
+      "precision": 0.9907,
+      "recall": 0.6597,
+      "f1": 0.792,
+      "support": 2098
+    },
+    "DoS Slowhttptest": {
+      "precision": 0.6145,
+      "recall": 0.9652,
+      "f1": 0.7509,
+      "support": 1148
+    },
+    "DDoS": {
+      "precision": 0.9763,
+      "recall": 1.0,
+      "f1": 0.988,
+      "support": 2600
+    },
+    "PortScan": {
+      "precision": 0.9411,
+      "recall": 0.9367,
+      "f1": 0.9389,
+      "support": 648
+    },
+    "Infiltration-PortScan": {
+      "precision": 0.7922,
+      "recall": 1.0,
+      "f1": 0.8841,
+      "support": 183
+    },
+    "FTP-Patator": {
+      "precision": 1.0,
+      "recall": 0.9946,
+      "f1": 0.9973,
+      "support": 1300
+    },
+    "SSH-BruteForce": {
+      "precision": 0.9973,
+      "recall": 0.9973,
+      "f1": 0.9973,
+      "support": 1837
+    },
+    "Botnet ARES": {
+      "precision": 0.9865,
+      "recall": 0.767,
+      "f1": 0.863,
+      "support": 1236
+    },
+    "WebAttack-BruteForce": {
+      "precision": 0.9705,
+      "recall": 0.9792,
+      "f1": 0.9748,
+      "support": 336
+    },
+    "WebAttack-XSS": {
+      "precision": 0.9091,
+      "recall": 0.9494,
+      "f1": 0.9288,
+      "support": 158
+    },
+    "WebAttack-SQLi": {
+      "precision": 0.8889,
+      "recall": 0.9412,
+      "f1": 0.9143,
+      "support": 17
+    },
+    "Infiltration-Exfil": {
+      "precision": 0.908,
+      "recall": 0.9875,
+      "f1": 0.9461,
+      "support": 80
+    }
+  },
+  "dect_v4_clean_curves": {
+    "B_1pct": {
+      "d5_err_rec": 0.259,
+      "dect_v4_hier_err_rec": 0.2644,
+      "post_triage_bin_f1": 0.9867
+    },
+    "B_2pct": {
+      "d5_err_rec": 0.4029,
+      "dect_v4_hier_err_rec": 0.3561,
+      "post_triage_bin_f1": 0.9884
+    },
+    "B_5pct": {
+      "d5_err_rec": 0.4712,
+      "dect_v4_hier_err_rec": 0.4532,
+      "post_triage_bin_f1": 0.9901
+    },
+    "B_10pct": {
+      "d5_err_rec": 0.5072,
+      "dect_v4_hier_err_rec": 0.4946,
+      "post_triage_bin_f1": 0.9909
+    }
+  },
+  "aci_clean_stream": {
+    "target_miscoverage": 0.02,
+    "empirical_coverage": 0.99167,
+    "streaming_deferral_rate": 0.00844,
+    "aci_error_recall": 0.3201,
+    "mean_tau_p": 0.01403
+  },
+  "monotonic_redteam_v4": {
+    "M1_Slowloris_Delay3x_Pad128B": {
+      "Random_Forest": {
+        "recall": 0.5516,
+        "precision": 0.9983,
+        "f1": 0.7105
+      },
+      "Standard_XGBoost": {
+        "recall": 0.674,
+        "precision": 0.9977,
+        "f1": 0.8045
+      },
+      "Branch1_Hardened_GBDT": {
+        "recall": 0.9787,
+        "precision": 0.9978,
+        "f1": 0.9881
+      },
+      "Branch2_TabM_PLE": {
+        "recall": 0.9805,
+        "precision": 0.9949,
+        "f1": 0.9877
+      },
+      "Branch3_BiMamba_Flow": {
+        "recall": 0.9826,
+        "precision": 0.9885,
+        "f1": 0.9856
+      },
+      "Branch4_ModernNCA": {
+        "recall": 0.9638,
+        "precision": 0.9961,
+        "f1": 0.9797
+      },
+      "ROBUST_v4_MetaRouter": {
+        "recall": 0.9872,
+        "precision": 0.9983,
+        "f1": 0.9927
+      },
+      "DECT_v4_Triage": {
+        "d5_err_rec_5pct": 0.9644,
+        "dect_v4_err_rec_5pct": 0.96,
+        "post_triage_f1_5pct": 0.9997,
+        "post_triage_f1_10pct": 1.0,
+        "online_aci": {
+          "target_miscoverage": 0.05,
+          "empirical_coverage": 0.99947,
+          "streaming_deferral_rate": 0.02188,
+          "aci_error_recall": 0.8933,
+          "mean_tau_p": 0.00522
+        }
+      }
+    },
+    "M2_RUDY_MicroPad_Delay5x": {
+      "Random_Forest": {
+        "recall": 0.4757,
+        "precision": 0.998,
+        "f1": 0.6443
+      },
+      "Standard_XGBoost": {
+        "recall": 0.6693,
+        "precision": 0.9977,
+        "f1": 0.8012
+      },
+      "Branch1_Hardened_GBDT": {
+        "recall": 0.9757,
+        "precision": 0.9978,
+        "f1": 0.9866
+      },
+      "Branch2_TabM_PLE": {
+        "recall": 0.9802,
+        "precision": 0.9949,
+        "f1": 0.9875
+      },
+      "Branch3_BiMamba_Flow": {
+        "recall": 0.9851,
+        "precision": 0.9888,
+        "f1": 0.987
+      },
+      "Branch4_ModernNCA": {
+        "recall": 0.9656,
+        "precision": 0.9961,
+        "f1": 0.9806
+      },
+      "ROBUST_v4_MetaRouter": {
+        "recall": 0.9892,
+        "precision": 0.9984,
+        "f1": 0.9938
+      },
+      "DECT_v4_Triage": {
+        "d5_err_rec_5pct": 0.9896,
+        "dect_v4_err_rec_5pct": 0.9792,
+        "post_triage_f1_5pct": 0.9999,
+        "post_triage_f1_10pct": 1.0,
+        "online_aci": {
+          "target_miscoverage": 0.05,
+          "empirical_coverage": 0.99954,
+          "streaming_deferral_rate": 0.02177,
+          "aci_error_recall": 0.8906,
+          "mean_tau_p": 0.00519
+        }
+      }
+    },
+    "M3_MalleableC2_HTTP_Pad512B": {
+      "Random_Forest": {
+        "recall": 0.5045,
+        "precision": 0.9981,
+        "f1": 0.6702
+      },
+      "Standard_XGBoost": {
+        "recall": 0.6876,
+        "precision": 0.9978,
+        "f1": 0.8141
+      },
+      "Branch1_Hardened_GBDT": {
+        "recall": 0.9851,
+        "precision": 0.9978,
+        "f1": 0.9914
+      },
+      "Branch2_TabM_PLE": {
+        "recall": 0.9836,
+        "precision": 0.9949,
+        "f1": 0.9892
+      },
+      "Branch3_BiMamba_Flow": {
+        "recall": 0.99,
+        "precision": 0.9893,
+        "f1": 0.9896
+      },
+      "Branch4_ModernNCA": {
+        "recall": 0.968,
+        "precision": 0.9961,
+        "f1": 0.9818
+      },
+      "ROBUST_v4_MetaRouter": {
+        "recall": 0.9934,
+        "precision": 0.9983,
+        "f1": 0.9959
+      },
+      "DECT_v4_Triage": {
+        "d5_err_rec_5pct": 1.0,
+        "dect_v4_err_rec_5pct": 0.9844,
+        "post_triage_f1_5pct": 0.9999,
+        "post_triage_f1_10pct": 1.0,
+        "online_aci": {
+          "target_miscoverage": 0.05,
+          "empirical_coverage": 0.9996,
+          "streaming_deferral_rate": 0.02113,
+          "aci_error_recall": 0.8594,
+          "mean_tau_p": 0.00518
+        }
+      }
+    },
+    "M4_StealthScan_Delay8x_Jitter": {
+      "Random_Forest": {
+        "recall": 0.5606,
+        "precision": 0.9983,
+        "f1": 0.718
+      },
+      "Standard_XGBoost": {
+        "recall": 0.7122,
+        "precision": 0.9978,
+        "f1": 0.8312
+      },
+      "Branch1_Hardened_GBDT": {
+        "recall": 0.9731,
+        "precision": 0.9978,
+        "f1": 0.9853
+      },
+      "Branch2_TabM_PLE": {
+        "recall": 0.9801,
+        "precision": 0.9949,
+        "f1": 0.9874
+      },
+      "Branch3_BiMamba_Flow": {
+        "recall": 0.983,
+        "precision": 0.9889,
+        "f1": 0.9859
+      },
+      "Branch4_ModernNCA": {
+        "recall": 0.964,
+        "precision": 0.9961,
+        "f1": 0.9798
+      },
+      "ROBUST_v4_MetaRouter": {
+        "recall": 0.9878,
+        "precision": 0.9984,
+        "f1": 0.9931
+      },
+      "DECT_v4_Triage": {
+        "d5_err_rec_5pct": 0.9673,
+        "dect_v4_err_rec_5pct": 0.9252,
+        "post_triage_f1_5pct": 0.9995,
+        "post_triage_f1_10pct": 1.0,
+        "online_aci": {
+          "target_miscoverage": 0.05,
+          "empirical_coverage": 0.9991,
+          "streaming_deferral_rate": 0.02155,
+          "aci_error_recall": 0.8084,
+          "mean_tau_p": 0.00531
+        }
+      }
+    },
+    "M5_HeavyCombined_Delay10x_Pad1024B": {
+      "Random_Forest": {
+        "recall": 0.3311,
+        "precision": 0.9971,
+        "f1": 0.4972
+      },
+      "Standard_XGBoost": {
+        "recall": 0.5067,
+        "precision": 0.997,
+        "f1": 0.6719
+      },
+      "Branch1_Hardened_GBDT": {
+        "recall": 0.979,
+        "precision": 0.9978,
+        "f1": 0.9883
+      },
+      "Branch2_TabM_PLE": {
+        "recall": 0.9853,
+        "precision": 0.9949,
+        "f1": 0.9901
+      },
+      "Branch3_BiMamba_Flow": {
+        "recall": 0.9926,
+        "precision": 0.9894,
+        "f1": 0.991
+      },
+      "Branch4_ModernNCA": {
+        "recall": 0.966,
+        "precision": 0.9961,
+        "f1": 0.9808
+      },
+      "ROBUST_v4_MetaRouter": {
+        "recall": 0.9952,
+        "precision": 0.9985,
+        "f1": 0.9968
+      },
+      "DECT_v4_Triage": {
+        "d5_err_rec_5pct": 1.0,
+        "dect_v4_err_rec_5pct": 0.9697,
+        "post_triage_f1_5pct": 0.9999,
+        "post_triage_f1_10pct": 1.0,
+        "online_aci": {
+          "target_miscoverage": 0.05,
+          "empirical_coverage": 0.99967,
+          "streaming_deferral_rate": 0.02609,
+          "aci_error_recall": 0.8485,
+          "mean_tau_p": 0.00518
+        }
+      }
+    },
+    "M6_ExtremeUnseenShift_Delay20x_1400B": {
+      "Random_Forest": {
+        "recall": 0.2893,
+        "precision": 0.9967,
+        "f1": 0.4484
+      },
+      "Standard_XGBoost": {
+        "recall": 0.3136,
+        "precision": 0.9951,
+        "f1": 0.4769
+      },
+      "Branch1_Hardened_GBDT": {
+        "recall": 0.9639,
+        "precision": 0.9977,
+        "f1": 0.9805
+      },
+      "Branch2_TabM_PLE": {
+        "recall": 0.988,
+        "precision": 0.9949,
+        "f1": 0.9914
+      },
+      "Branch3_BiMamba_Flow": {
+        "recall": 0.9947,
+        "precision": 0.9894,
+        "f1": 0.992
+      },
+      "Branch4_ModernNCA": {
+        "recall": 0.9632,
+        "precision": 0.9961,
+        "f1": 0.9794
+      },
+      "ROBUST_v4_MetaRouter": {
+        "recall": 0.9972,
+        "precision": 0.9985,
+        "f1": 0.9978
+      },
+      "DECT_v4_Triage": {
+        "d5_err_rec_5pct": 1.0,
+        "dect_v4_err_rec_5pct": 0.9552,
+        "post_triage_f1_5pct": 0.9999,
+        "post_triage_f1_10pct": 1.0,
+        "online_aci": {
+          "target_miscoverage": 0.05,
+          "empirical_coverage": 0.99967,
+          "streaming_deferral_rate": 0.0294,
+          "aci_error_recall": 0.7761,
+          "mean_tau_p": 0.00518
+        }
+      }
+    },
+    "M7_Direct_20Query_Adaptive_vs_ROBUSTv4": {
+      "Random_Forest": {
+        "recall": 0.9186,
+        "precision": 0.999,
+        "f1": 0.9571
+      },
+      "Standard_XGBoost": {
+        "recall": 0.9438,
+        "precision": 0.9984,
+        "f1": 0.9703
+      },
+      "Branch1_Hardened_GBDT": {
+        "recall": 0.958,
+        "precision": 0.9977,
+        "f1": 0.9775
+      },
+      "Branch2_TabM_PLE": {
+        "recall": 0.9677,
+        "precision": 0.9948,
+        "f1": 0.9811
+      },
+      "Branch3_BiMamba_Flow": {
+        "recall": 0.9803,
+        "precision": 0.9866,
+        "f1": 0.9834
+      },
+      "Branch4_ModernNCA": {
+        "recall": 0.9528,
+        "precision": 0.996,
+        "f1": 0.9739
+      },
+      "ROBUST_v4_MetaRouter": {
+        "recall": 0.9866,
+        "precision": 0.9983,
+        "f1": 0.9924
+      },
+      "DECT_v4_Triage": {
+        "d5_err_rec_5pct": 0.9234,
+        "dect_v4_err_rec_5pct": 0.9532,
+        "post_triage_f1_5pct": 0.9996,
+        "post_triage_f1_10pct": 0.9998,
+        "online_aci": {
+          "target_miscoverage": 0.05,
+          "empirical_coverage": 0.99821,
+          "streaming_deferral_rate": 0.02528,
+          "aci_error_recall": 0.6553,
+          "mean_tau_p": 0.00527
+        }
+      }
+    }
+  },
+  "zeroday_loafo_v4": {
+    "PortScan_Family": {
+      "held_out_flows": 831,
+      "base_zeroday_recall": 0.2972,
+      "fn_benign_conf_ge_90": 0.9521,
+      "d5_clf_only_err_rec_5pct": 0.2451,
+      "dect_v4_err_rec_5pct": 0.3001,
+      "post_triage_f1_5pct": 0.9753,
+      "online_aci": {
+        "target_miscoverage": 0.05,
+        "empirical_coverage": 0.9773,
+        "streaming_deferral_rate": 0.00273,
+        "aci_error_recall": 0.0401,
+        "mean_tau_p": 0.01444
+      }
+    },
+    "BruteForce_Family": {
+      "held_out_flows": 3137,
+      "base_zeroday_recall": 0.0029,
+      "fn_benign_conf_ge_90": 0.9463,
+      "d5_clf_only_err_rec_5pct": 0.2912,
+      "dect_v4_err_rec_5pct": 0.3617,
+      "post_triage_f1_5pct": 0.9179,
+      "online_aci": {
+        "target_miscoverage": 0.05,
+        "empirical_coverage": 0.94922,
+        "streaming_deferral_rate": 0.05675,
+        "aci_error_recall": 0.3776,
+        "mean_tau_p": 0.12557
+      }
+    },
+    "WebAttack_Family": {
+      "held_out_flows": 511,
+      "base_zeroday_recall": 0.7573,
+      "fn_benign_conf_ge_90": 0.8387,
+      "d5_clf_only_err_rec_5pct": 0.3184,
+      "dect_v4_err_rec_5pct": 0.4096,
+      "post_triage_f1_5pct": 0.9889,
+      "online_aci": {
+        "target_miscoverage": 0.05,
+        "empirical_coverage": 0.98753,
+        "streaming_deferral_rate": 0.00119,
+        "aci_error_recall": 0.0258,
+        "mean_tau_p": 0.01237
+      }
+    },
+    "Botnet_Family": {
+      "held_out_flows": 1236,
+      "base_zeroday_recall": 0.2217,
+      "fn_benign_conf_ge_90": 0.817,
+      "d5_clf_only_err_rec_5pct": 0.4852,
+      "dect_v4_err_rec_5pct": 0.5822,
+      "post_triage_f1_5pct": 0.9834,
+      "online_aci": {
+        "target_miscoverage": 0.05,
+        "empirical_coverage": 0.97737,
+        "streaming_deferral_rate": 0.00822,
+        "aci_error_recall": 0.1554,
+        "mean_tau_p": 0.01708
+      }
+    }
+  },
+  "netflow_v2_cross_network_lodo": {
+    "nf_unsw": {
+      "gbdt_recall": 0.2024,
+      "gbdt_f1": 0.1739,
+      "tabm_ple_recall": 0.2103,
+      "tabm_ple_f1": 0.0687,
+      "hybrid_f1": 0.0972,
+      "d5_err_rec_5pct": 0.3693,
+      "dect_v4_err_rec_5pct": 0.3691,
+      "post_triage_f1_5pct": 0.1458,
+      "online_aci": {
+        "target_miscoverage": 0.05,
+        "empirical_coverage": 0.95462,
+        "streaming_deferral_rate": 0.17497,
+        "aci_error_recall": 0.6637,
+        "mean_tau_p": 0.02543
+      }
+    },
+    "nf_ton": {
+      "gbdt_recall": 0.49,
+      "gbdt_f1": 0.6073,
+      "tabm_ple_recall": 0.5035,
+      "tabm_ple_f1": 0.6242,
+      "hybrid_f1": 0.6393,
+      "d5_err_rec_5pct": 0.0251,
+      "dect_v4_err_rec_5pct": 0.0276,
+      "post_triage_f1_5pct": 0.6457,
+      "online_aci": {
+        "target_miscoverage": 0.05,
+        "empirical_coverage": 0.65575,
+        "streaming_deferral_rate": 0.4073,
+        "aci_error_recall": 0.1999,
+        "mean_tau_p": 0.32552
+      }
+    },
+    "nf_cic18": {
+      "gbdt_recall": 0.0322,
+      "gbdt_f1": 0.0247,
+      "tabm_ple_recall": 0.2554,
+      "tabm_ple_f1": 0.1517,
+      "hybrid_f1": 0.0573,
+      "d5_err_rec_5pct": 0.1077,
+      "dect_v4_err_rec_5pct": 0.1507,
+      "post_triage_f1_5pct": 0.0671,
+      "online_aci": {
+        "target_miscoverage": 0.05,
+        "empirical_coverage": 0.89487,
+        "streaming_deferral_rate": 0.2589,
+        "aci_error_recall": 0.674,
+        "mean_tau_p": 0.19063
+      }
+    },
+    "nf_bot": {
+      "gbdt_recall": 0.0477,
+      "gbdt_f1": 0.0909,
+      "tabm_ple_recall": 0.0469,
+      "tabm_ple_f1": 0.0895,
+      "hybrid_f1": 0.0615,
+      "d5_err_rec_5pct": 0.0509,
+      "dect_v4_err_rec_5pct": 0.0517,
+      "post_triage_f1_5pct": 0.1512,
+      "online_aci": {
+        "target_miscoverage": 0.05,
+        "empirical_coverage": 0.94852,
+        "streaming_deferral_rate": 0.93957,
+        "aci_error_recall": 0.9467,
+        "mean_tau_p": 0.053
+      }
+    }
+  }
+}

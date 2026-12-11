@@ -1319,3 +1319,26 @@ def submit_analyst_feedback(flow_id: int, payload: FeedbackPayload) -> dict[str,
         "disposition": payload.disposition,
         "blocked_ip": blocked_rec,
     }
+
+
+class V4PredictPayload(BaseModel):
+    features: dict[str, float]
+    budget_pct: float = 5.0
+
+
+@app.get("/api/v1/model/v4/card")
+def get_v4_model_card() -> dict[str, Any]:
+    """Return the complete ROBUST v4 (2025-2026 SOTA L4) model card & benchmark telemetry."""
+    card_path = Path("models/v4_final/model_card_v4.json")
+    if not card_path.exists():
+        raise HTTPException(status_code=404, detail="ROBUST v4 model card not found")
+    return json.loads(card_path.read_text(encoding="utf-8"))
+
+
+@app.post("/api/v1/model/v4/predict")
+def predict_v4_flow(payload: V4PredictPayload) -> dict[str, Any]:
+    """Run live CPU inference with ROBUST v4 (GBDT Trio + TabM-PLE + BiMamba-Flow + ModernNCA + MAE-SVDD + ACI-DECT v4)."""
+    from robust.models.v4_inference import get_v4_engine
+
+    engine = get_v4_engine()
+    return engine.predict_single_flow(payload.features, budget_pct=payload.budget_pct)
